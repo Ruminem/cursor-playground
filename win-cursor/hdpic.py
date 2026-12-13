@@ -9,6 +9,9 @@
   cells.<칸>.at        기호의 핫스팟을 둘 자리(256px). 커서 핫스팟도 여기다 — 기호와 핫스팟은 장마다 그대로고 개만 움직인다
   cells.<칸>.scale     hd 칸 그림 배율(1 이면 hd 화살표 그대로, 22칸 ≈ 176px)
   cells.<칸>.rot       기호를 핫스팟 축으로 돌리는 각(도, 시계 방향)
+  arrow_motion         독립 동물 프레임의 기본값. 화살표 몸은 별도 모양 탭이 고른다
+  arrow_layout         모양 계열별 동물 위치(body_place)·포즈·앞발 표시·기호 배율(pointer_fit) 보정
+  role_assets          일반 선택 외 역할에 쓰는 별도 포즈·배치. 시스템 기호와 클릭점은 유지
   cells.<칸>.classic   기본 화살표에서만 덮어쓸 값. 모양 탭은 기존 칸을 그대로 쓴다
   cells.<칸>.cycle     장마다 사용할 뒤쪽 포즈 이름 목록. 앞발 층은 pose 쪽을 공유하고, rate 틱마다 다음 장으로 간다
   cells.<칸>.grip      앞발 층이 화살표 테두리를 잡는 칸 — 모양 탭에서 그 모양 화살표의 배율 · 자리를 앞발에 맞춰 옮긴다(_fit)
@@ -34,6 +37,7 @@ hd.render · hd.frames · hd.animated · hdpet.hot 을 감싼다 — 그림 결�
 """
 import json
 import math
+from functools import lru_cache
 import struct
 import zlib
 from pathlib import Path
@@ -105,6 +109,9 @@ class Pic:
         self.dir = HERE / "pic" / sid
         cfg = json.loads((self.dir / "cells.json").read_text(encoding="utf-8"))
         self.NF, self.RATE, self.cells = cfg["frames"], cfg["rate"], cfg["cells"]
+        self.arrow_motion = cfg.get("arrow_motion")
+        self.arrow_layout = cfg.get("arrow_layout", {})
+        self.role_assets = cfg.get("role_assets", {})
         self._img = {}
 
     def img(self, name):
@@ -126,12 +133,24 @@ class Pic:
         return (1.0, 0.99, 0.97), 1.0
 
     def cell_config(self, name, shape=None):
+        if name == "arrow" and self.arrow_motion is not None:
+            # 동물과 화살표의 PNG/기호는 분리한다. 배치·포즈만 모양 유형별로 정한다.
+            base = dict(self.arrow_motion, el="arrow", move="none")
+            if not shape:
+                return base
+            family = _ARROW_FAMILY.get(shape, "edge")
+            layout = self.arrow_layout
+            for profile in (layout.get("shaped", {}), layout.get(family, {}), layout.get(shape, {})):
+                base.update(profile)
+            return base
         c = self.cells[name]
+        if name in self.role_assets:
+            return self.role_assets[name]
         return dict(c, **c["classic"]) if not shape and "classic" in c else c
 
     def animated(self, name, shape=None):
         c = self.cell_config(name, shape)
-        return bool(c.get("cycle")) or c.get("move", "none") != "none" or c.get("el") in ("busy", "wait")
+        return len(c.get("cycle", ())) > 1 or c.get("move", "none") != "none" or c.get("el") in ("busy", "wait")
 
     def frames(self, name, shape=None):
         c = self.cell_config(name, shape)
@@ -331,6 +350,52 @@ def _tilted(pic, pose, ang):
     return pic._img[key]
 
 
+def _symbol(sid, name, frame, c, shape):
+    keep, hd.cell = hd.cell, _placed(c, shape)
+    try:
+        return _render(sid, name, frame)
+    finally:
+        hd.cell = keep
+
+
+# 모양에 따른 화살표 몸의 폭이 달라, 그림 결 옆에서 비슷한 폭으로 보이도록 정규화한다.
+# 기호만 같은 비율로 줄인다. 개의 자리·장과 화살 끝(클릭점)은 옮기지 않는다.
+_MOTION_POINTER_SCALE = {
+    "cutout": 0.84, "dart": 0.86, "chunky": 0.86, "sprout": 0.55, "chubby": 0.72,
+    "hearttail": 0.74, "drop": 0.60, "bean": 0.76, "tail": 0.66, "pebble": 0.68,
+}
+
+
+_ARROW_FAMILY = {
+    "chubby": "round", "drop": "round", "bean": "round", "pebble": "round",
+    "sprout": "decorated", "hearttail": "decorated", "tail": "decorated",
+}
+
+
+def _body_place(place, box):
+    scale, tx, ty = place
+    lx, ly, rx, ry = box
+    return (lambda x, y: ((x - tx) / scale, (y - ty) / scale)), (
+        math.floor(lx * scale + tx), math.floor(ly * scale + ty),
+        math.ceil(rx * scale + tx), math.ceil(ry * scale + ty),
+    )
+
+
+@lru_cache(maxsize=1)
+def _motion_arrow(sid, shape, at, scale):
+    # 한 조합의 장을 연달아 굽는다. 고정 화살표는 첫 장에서만 그린다.
+    arrow_scale = scale * _MOTION_POINTER_SCALE.get(shape, 1.0)
+    if shape in ("chunky", "chubby", "bean"):
+        # 이 실루엣들의 왼쪽 돌출부가 고정 클릭점 밖으로 나가지 않게 한다.
+        arrow_scale = min(arrow_scale, 0.56)
+    return _symbol(sid, "arrow", 0.0, {"el": "arrow", "at": at, "scale": arrow_scale}, shape)
+
+
+@lru_cache(maxsize=16)
+def _role_symbol(sid, role, shape, at, scale, frame):
+    return _symbol(sid, role, frame, {"el": role, "at": at, "scale": scale}, shape)
+
+
 def _pic_render(sid, shape, name, frame):
     pic = PICS[sid]
     c = _fit(sid, name, shape)
@@ -345,6 +410,8 @@ def _pic_render(sid, shape, name, frame):
         back = pic.img(pose)
         box = _box(back[3])
     src = _motion(c.get("move", "none"), frame, box)
+    if c.get("body_place"):
+        src, box = _body_place(c["body_place"], box)
     flip = c.get("flip")
     if flip:
         back = _flip(back, box)
@@ -352,17 +419,18 @@ def _pic_render(sid, shape, name, frame):
     if not c.get("front"):
         _over(out, back, src, box)
     if c.get("el"):
-        keep, hd.cell = hd.cell, _placed(c, shape)
-        try:
-            el, hot = _render(sid, name, frame)
-        finally:
-            hd.cell = keep
+        if name == "arrow" and pic.arrow_motion is not None:
+            el, hot = _motion_arrow(sid, shape, tuple(c["at"]), c["scale"] * c.get("pointer_fit", 1.0))
+        elif name in pic.role_assets:
+            el, hot = _role_symbol(sid, name, shape if name in ARROWED else None, tuple(c["at"]), c["scale"], frame if name in ("busy", "wait") else 0.0)
+        else:
+            el, hot = _symbol(sid, name, frame, c, shape)
         _over(out, el, None, (0, 0, N, N), cur=True)
     else:
         hot = (round(c["hot"][0]), round(c["hot"][1]))
     if c.get("front"):
         _over(out, back, src, box)
-    for paw in pic.paws(c["pose"]):
+    for paw in pic.paws(c["pose"]) if c.get("show_paws", True) else ():
         _over(out, _flip(pic.img(paw), box) if flip else pic.img(paw), src, box)
     return out, hot
 

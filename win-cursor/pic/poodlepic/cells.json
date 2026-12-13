@@ -1,23 +1,588 @@
 {
   "frames": 24,
   "rate": 5,
+  "arrow_motion": {
+    "pose": "poodle_contact_v2_00",
+    "cycle": [
+      "poodle_contact_v2_00",
+      "poodle_contact_v2_01",
+      "poodle_contact_v2_02",
+      "poodle_contact_v2_03",
+      "poodle_contact_v2_04",
+      "poodle_contact_v2_05",
+      "poodle_contact_v2_06",
+      "poodle_contact_v2_07",
+      "poodle_contact_v2_08",
+      "poodle_contact_v2_09",
+      "poodle_contact_v2_10",
+      "poodle_contact_v2_11",
+      "poodle_contact_v2_12",
+      "poodle_contact_v2_13",
+      "poodle_contact_v2_14",
+      "poodle_contact_v2_15"
+    ],
+    "rate": 4,
+    "at": [
+      14,
+      68
+    ],
+    "scale": 0.98,
+    "show_paws": false
+  },
+  "arrow_layout": {
+    "decorated": {
+      "body_place": [
+        0.96,
+        10,
+        8
+      ]
+    },
+    "round": {
+      "body_place": [
+        0.97,
+        7,
+        6
+      ]
+    },
+    "sprout": {
+      "pointer_fit": 0.96
+    },
+    "drop": {
+      "body_place": [
+        0.88,
+        31,
+        27
+      ],
+      "show_paws": false,
+      "pointer_fit": 0.9
+    }
+  },
+  "role_assets": {
+    "ibeam": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "ibeam",
+      "move": "none",
+      "at": [
+        24,
+        100
+      ],
+      "scale": 0.6,
+      "body_place": [
+        0.66,
+        2.46,
+        27.7564
+      ],
+      "show_paws": false
+    },
+    "wait": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00",
+        "poodle_contact_v2_01",
+        "poodle_contact_v2_02",
+        "poodle_contact_v2_03",
+        "poodle_contact_v2_04",
+        "poodle_contact_v2_05",
+        "poodle_contact_v2_06",
+        "poodle_contact_v2_07",
+        "poodle_contact_v2_08",
+        "poodle_contact_v2_09",
+        "poodle_contact_v2_10",
+        "poodle_contact_v2_11",
+        "poodle_contact_v2_12",
+        "poodle_contact_v2_13",
+        "poodle_contact_v2_14",
+        "poodle_contact_v2_15"
+      ],
+      "rate": 5,
+      "el": "wait",
+      "move": "none",
+      "at": [
+        42,
+        40
+      ],
+      "scale": 0.486,
+      "body_place": [
+        0.78,
+        30.18,
+        -16.28
+      ],
+      "show_paws": false
+    },
+    "no": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "no",
+      "move": "none",
+      "at": [
+        42,
+        42
+      ],
+      "scale": 0.486,
+      "body_place": [
+        0.76,
+        32.56,
+        -15.76
+      ],
+      "show_paws": false
+    },
+    "move": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "move",
+      "move": "none",
+      "at": [
+        42,
+        42
+      ],
+      "scale": 0.4455,
+      "body_place": [
+        0.73,
+        -46.37,
+        68.02
+      ],
+      "show_paws": false
+    },
+    "hand": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "hand",
+      "move": "none",
+      "at": [
+        203,
+        86
+      ],
+      "scale": 0.52,
+      "body_place": [
+        0.73,
+        -13.69,
+        45.5942
+      ],
+      "show_paws": false
+    },
+    "help": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "help",
+      "move": "none",
+      "at": [
+        16,
+        16
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.6902,
+        77.3762,
+        -4.049292
+      ],
+      "show_paws": false
+    },
+    "busy": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00",
+        "poodle_contact_v2_01",
+        "poodle_contact_v2_02",
+        "poodle_contact_v2_03",
+        "poodle_contact_v2_04",
+        "poodle_contact_v2_05",
+        "poodle_contact_v2_06",
+        "poodle_contact_v2_07",
+        "poodle_contact_v2_08",
+        "poodle_contact_v2_09",
+        "poodle_contact_v2_10",
+        "poodle_contact_v2_11",
+        "poodle_contact_v2_12",
+        "poodle_contact_v2_13",
+        "poodle_contact_v2_14",
+        "poodle_contact_v2_15"
+      ],
+      "rate": 5,
+      "el": "busy",
+      "move": "none",
+      "at": [
+        24,
+        24
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.6467,
+        88.3777,
+        8.712218
+      ],
+      "show_paws": false
+    },
+    "cross": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "cross",
+      "move": "none",
+      "at": [
+        52,
+        48
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.68,
+        55.08,
+        -13.68
+      ],
+      "show_paws": false
+    },
+    "pen": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "pen",
+      "move": "none",
+      "at": [
+        70,
+        70
+      ],
+      "scale": 0.5265,
+      "body_place": [
+        0.7,
+        -10.7,
+        58.8
+      ],
+      "show_paws": false
+    },
+    "ns": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "ns",
+      "move": "none",
+      "at": [
+        36,
+        140
+      ],
+      "scale": 0.65,
+      "body_place": [
+        0.71,
+        11.01,
+        62.2834
+      ],
+      "show_paws": false
+    },
+    "we": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "we",
+      "move": "none",
+      "at": [
+        128,
+        36
+      ],
+      "scale": 0.65,
+      "body_place": [
+        0.72,
+        12.08,
+        41.28
+      ],
+      "show_paws": false
+    },
+    "nwse": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "nwse",
+      "move": "none",
+      "at": [
+        40,
+        44
+      ],
+      "scale": 0.6,
+      "body_place": [
+        0.72,
+        31.32,
+        -14.72
+      ],
+      "show_paws": false
+    },
+    "nesw": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "nesw",
+      "move": "none",
+      "at": [
+        44,
+        44
+      ],
+      "scale": 0.6,
+      "body_place": [
+        0.72,
+        35.32,
+        -14.72
+      ],
+      "show_paws": false
+    },
+    "up": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "up",
+      "move": "none",
+      "at": [
+        222,
+        55
+      ],
+      "scale": 0.55,
+      "body_place": [
+        0.72,
+        12.84,
+        21.1888
+      ],
+      "show_paws": false
+    },
+    "pin": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "pin",
+      "move": "none",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.701,
+        74.631,
+        -7.23146
+      ],
+      "show_paws": false
+    },
+    "person": {
+      "pose": "poodle_contact_v2_00",
+      "cycle": [
+        "poodle_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "person",
+      "move": "none",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.701,
+        74.631,
+        -7.23146
+      ],
+      "show_paws": false
+    }
+  },
   "cells": {
-    "arrow":  {"pose": "cling", "grip": true, "el": "arrow", "at": [14, 68], "scale": 1.0, "move": "breathe"},
-    "help":   {"pose": "aim", "el": "help", "at": [16, 16], "scale": 0.6, "move": "breathe"},
-    "up":     {"pose": "hug", "el": "up", "at": [222, 55], "scale": 0.55, "move": "breathe"},
-    "busy":   {"pose": "chase", "el": "busy", "frames": 40, "rate": 2, "at": [24, 24], "scale": 0.6, "move": "bob"},
-    "wait":   {"pose": "wait", "el": "wait", "frames": 40, "rate": 2, "at": [42, 40], "scale": 0.6, "move": "bob"},
-    "cross":  {"pose": "watch", "el": "cross", "at": [52, 48], "scale": 0.6, "move": "breathe"},
-    "ibeam":  {"pose": "watch", "el": "ibeam", "at": [24, 100], "scale": 0.6, "move": "breathe"},
-    "pen":    {"pose": "watch", "el": "pen", "at": [70, 70], "scale": 0.65, "move": "breathe"},
-    "no":     {"pose": "sulk", "el": "no", "at": [42, 42], "scale": 0.6, "move": "breathe"},
-    "ns":     {"pose": "ns", "el": "ns", "at": [36, 140], "scale": 0.65, "move": "breathe"},
-    "we":     {"pose": "we", "el": "we", "at": [128, 36], "scale": 0.65, "move": "breathe"},
-    "nwse":   {"pose": "nwse", "el": "nwse", "at": [40, 44], "scale": 0.6, "move": "breathe"},
-    "nesw":   {"pose": "nesw", "el": "nesw", "at": [44, 44], "scale": 0.6, "move": "breathe"},
-    "move":   {"pose": "stretch", "el": "move", "at": [42, 42], "scale": 0.55, "move": "breathe"},
-    "hand":   {"pose": "point", "el": null, "hot": [203, 86], "move": "none"},
-    "pin":    {"pose": "peep", "el": "pin", "at": [14, 14], "scale": 0.6, "move": "sway"},
-    "person": {"pose": "peep", "el": "person", "at": [14, 14], "scale": 0.6, "move": "sway"}
+    "arrow": {
+      "pose": "cling",
+      "grip": true,
+      "el": "arrow",
+      "at": [
+        14,
+        68
+      ],
+      "scale": 1.0,
+      "move": "breathe"
+    },
+    "help": {
+      "pose": "aim",
+      "el": "help",
+      "at": [
+        16,
+        16
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "up": {
+      "pose": "hug",
+      "el": "up",
+      "at": [
+        222,
+        55
+      ],
+      "scale": 0.55,
+      "move": "breathe"
+    },
+    "busy": {
+      "pose": "chase",
+      "el": "busy",
+      "frames": 40,
+      "rate": 2,
+      "at": [
+        24,
+        24
+      ],
+      "scale": 0.6,
+      "move": "bob"
+    },
+    "wait": {
+      "pose": "wait",
+      "el": "wait",
+      "frames": 40,
+      "rate": 2,
+      "at": [
+        42,
+        40
+      ],
+      "scale": 0.6,
+      "move": "bob"
+    },
+    "cross": {
+      "pose": "watch",
+      "el": "cross",
+      "at": [
+        52,
+        48
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "ibeam": {
+      "pose": "watch",
+      "el": "ibeam",
+      "at": [
+        24,
+        100
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "pen": {
+      "pose": "watch",
+      "el": "pen",
+      "at": [
+        70,
+        70
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "no": {
+      "pose": "sulk",
+      "el": "no",
+      "at": [
+        42,
+        42
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "ns": {
+      "pose": "ns",
+      "el": "ns",
+      "at": [
+        36,
+        140
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "we": {
+      "pose": "we",
+      "el": "we",
+      "at": [
+        128,
+        36
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "nwse": {
+      "pose": "nwse",
+      "el": "nwse",
+      "at": [
+        40,
+        44
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "nesw": {
+      "pose": "nesw",
+      "el": "nesw",
+      "at": [
+        44,
+        44
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "move": {
+      "pose": "stretch",
+      "el": "move",
+      "at": [
+        42,
+        42
+      ],
+      "scale": 0.55,
+      "move": "breathe"
+    },
+    "hand": {
+      "pose": "point",
+      "el": null,
+      "hot": [
+        203,
+        86
+      ],
+      "move": "none"
+    },
+    "pin": {
+      "pose": "peep",
+      "el": "pin",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.6,
+      "move": "sway"
+    },
+    "person": {
+      "pose": "peep",
+      "el": "person",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.6,
+      "move": "sway"
+    }
   }
 }

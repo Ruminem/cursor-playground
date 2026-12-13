@@ -1,6 +1,26 @@
 {
   "frames": 24,
   "rate": 5,
+  "arrow_motion": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00", "bichon_contact_v2_01", "bichon_contact_v2_02", "bichon_contact_v2_03", "bichon_contact_v2_04", "bichon_contact_v2_05", "bichon_contact_v2_06", "bichon_contact_v2_07", "bichon_contact_v2_08", "bichon_contact_v2_09", "bichon_contact_v2_10", "bichon_contact_v2_11", "bichon_contact_v2_12", "bichon_contact_v2_13", "bichon_contact_v2_14", "bichon_contact_v2_15"], "rate": 6, "at": [14, 68], "scale": 1.0, "show_paws": false},
+  "arrow_layout": {"decorated": {"body_place": [0.95, 12, 8]}, "round": {"body_place": [0.96, 9, 7]}, "sprout": {"pointer_fit": 0.93}},
+  "role_assets": {
+    "ibeam": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "ibeam", "move": "none", "at": [128, 110], "scale": 0.7, "body_place": [0.5159, 123.0142, 58.198481], "show_paws": false},
+    "wait": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00", "bichon_contact_v2_01", "bichon_contact_v2_02", "bichon_contact_v2_03", "bichon_contact_v2_04", "bichon_contact_v2_05", "bichon_contact_v2_06", "bichon_contact_v2_07", "bichon_contact_v2_08", "bichon_contact_v2_09", "bichon_contact_v2_10", "bichon_contact_v2_11", "bichon_contact_v2_12", "bichon_contact_v2_13", "bichon_contact_v2_14", "bichon_contact_v2_15"], "rate": 5, "el": "wait", "move": "none", "at": [65, 55], "scale": 0.65, "body_place": [0.7074, 75.1412, -6.611], "show_paws": false},
+    "no": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "no", "move": "none", "at": [65, 55], "scale": 0.6, "body_place": [0.718, 72.484, -6.77], "show_paws": false},
+    "move": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "move", "move": "none", "at": [128, 62], "scale": 0.65, "body_place": [0.5844, 36.8336, 115.234], "show_paws": false},
+    "hand": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "hand", "move": "none", "at": [201, 96], "scale": 0.52, "body_place": [0.73, -13.5, 62.2007], "show_paws": false},
+    "help": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "help", "move": "none", "at": [16, 16], "scale": 0.54, "body_place": [0.6755, 83.119, 3.673045], "show_paws": false},
+    "busy": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00", "bichon_contact_v2_01", "bichon_contact_v2_02", "bichon_contact_v2_03", "bichon_contact_v2_04", "bichon_contact_v2_05", "bichon_contact_v2_06", "bichon_contact_v2_07", "bichon_contact_v2_08", "bichon_contact_v2_09", "bichon_contact_v2_10", "bichon_contact_v2_11", "bichon_contact_v2_12", "bichon_contact_v2_13", "bichon_contact_v2_14", "bichon_contact_v2_15"], "rate": 5, "el": "busy", "move": "none", "at": [24, 24], "scale": 0.54, "body_place": [0.6329, 93.7602, 15.950511], "show_paws": false},
+    "cross": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "cross", "move": "none", "at": [128, 120], "scale": 0.4593, "body_place": [0.4255, 145.619, 77.275545], "show_paws": false},
+    "pen": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "pen", "move": "none", "at": [70, 70], "scale": 0.5265, "body_place": [0.7, -7.2, 66.5], "show_paws": false},
+    "ns": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "ns", "move": "none", "at": [128, 165], "scale": 0.65, "body_place": [0.5319, 119.0222, 111.591921], "show_paws": false},
+    "we": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "we", "move": "none", "at": [128, 120], "scale": 0.65, "body_place": [0.4931, 51.0764, 136.6035], "show_paws": false},
+    "nwse": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "nwse", "move": "none", "at": [60, 195], "scale": 0.65, "body_place": [0.72, 59.36, 83.52], "show_paws": false},
+    "nesw": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "nesw", "move": "none", "at": [198, 198], "scale": 0.65, "body_place": [0.72, -26.0, 83.52], "show_paws": false},
+    "up": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "up", "move": "none", "at": [225, 60], "scale": 0.65, "body_place": [0.72, 14.0, 40.7048], "show_paws": false},
+    "pin": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "pin", "move": "none", "at": [14, 14], "scale": 0.54, "body_place": [0.6861, 80.4618, 0.608699], "show_paws": false},
+    "person": {"pose": "bichon_contact_v2_00", "cycle": ["bichon_contact_v2_00"], "rate": 5, "el": "person", "move": "none", "at": [14, 14], "scale": 0.54, "body_place": [0.6861, 80.4618, 0.608699], "show_paws": false}
+  },
   "cells": {
     "arrow":  {"pose": "cling", "grip": true, "el": "arrow", "at": [14, 68], "scale": 1.0, "move": "breathe"},
     "help":   {"pose": "aim", "el": "help", "at": [16, 16], "scale": 0.6, "move": "breathe"},

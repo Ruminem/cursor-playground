@@ -1,32 +1,742 @@
 {
   "frames": 24,
   "rate": 5,
+  "arrow_motion": {
+    "pose": "layerloop_shiba_grounded_00",
+    "cycle": [
+      "layerloop_shiba_grounded_00",
+      "layerloop_shiba_grounded_01",
+      "layerloop_shiba_grounded_02",
+      "layerloop_shiba_grounded_03",
+      "layerloop_shiba_grounded_04",
+      "layerloop_shiba_grounded_05",
+      "layerloop_shiba_grounded_06",
+      "layerloop_shiba_grounded_07",
+      "layerloop_shiba_grounded_08",
+      "layerloop_shiba_grounded_09",
+      "layerloop_shiba_grounded_10",
+      "layerloop_shiba_grounded_11",
+      "layerloop_shiba_grounded_12",
+      "layerloop_shiba_grounded_13",
+      "layerloop_shiba_grounded_14",
+      "layerloop_shiba_grounded_15"
+    ],
+    "rate": 4,
+    "at": [
+      14,
+      68
+    ],
+    "scale": 0.9
+  },
+  "arrow_layout": {
+    "decorated": {
+      "body_place": [
+        0.96,
+        10,
+        9
+      ]
+    },
+    "sprout": {
+      "pointer_fit": 0.95
+    },
+    "drop": {
+      "body_place": [
+        0.88,
+        28,
+        24
+      ],
+      "show_paws": false,
+      "pointer_fit": 0.89
+    }
+  },
+  "role_assets": {
+    "ibeam": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "ibeam",
+      "move": "none",
+      "at": [
+        54,
+        54
+      ],
+      "scale": 0.63,
+      "body_place": [
+        0.66,
+        38.08,
+        -7.22
+      ],
+      "show_paws": false
+    },
+    "wait": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00",
+        "layerloop_shiba_grounded_01",
+        "layerloop_shiba_grounded_02",
+        "layerloop_shiba_grounded_03",
+        "layerloop_shiba_grounded_04",
+        "layerloop_shiba_grounded_05",
+        "layerloop_shiba_grounded_06",
+        "layerloop_shiba_grounded_07",
+        "layerloop_shiba_grounded_08",
+        "layerloop_shiba_grounded_09",
+        "layerloop_shiba_grounded_10",
+        "layerloop_shiba_grounded_11",
+        "layerloop_shiba_grounded_12",
+        "layerloop_shiba_grounded_13",
+        "layerloop_shiba_grounded_14",
+        "layerloop_shiba_grounded_15"
+      ],
+      "rate": 5,
+      "el": "wait",
+      "move": "none",
+      "at": [
+        56,
+        48
+      ],
+      "scale": 0.585,
+      "body_place": [
+        0.7656,
+        57.5328,
+        -9.0152
+      ],
+      "show_paws": false
+    },
+    "no": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "no",
+      "move": "none",
+      "at": [
+        46,
+        50
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.76,
+        45.88,
+        -8.92
+      ],
+      "show_paws": false
+    },
+    "move": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "move",
+      "move": "none",
+      "at": [
+        128,
+        140
+      ],
+      "scale": 0.4264,
+      "body_place": [
+        0.4366,
+        59.0172,
+        -3.418
+      ],
+      "show_paws": false
+    },
+    "hand": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "hand",
+      "move": "none",
+      "at": [
+        193,
+        61
+      ],
+      "scale": 0.52,
+      "body_place": [
+        0.73,
+        -24.42,
+        27.4489
+      ],
+      "show_paws": false
+    },
+    "help": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "help",
+      "move": "none",
+      "at": [
+        16,
+        16
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.6614,
+        83.9932,
+        5.313702
+      ],
+      "show_paws": false
+    },
+    "busy": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00",
+        "layerloop_shiba_grounded_01",
+        "layerloop_shiba_grounded_02",
+        "layerloop_shiba_grounded_03",
+        "layerloop_shiba_grounded_04",
+        "layerloop_shiba_grounded_05",
+        "layerloop_shiba_grounded_06",
+        "layerloop_shiba_grounded_07",
+        "layerloop_shiba_grounded_08",
+        "layerloop_shiba_grounded_09",
+        "layerloop_shiba_grounded_10",
+        "layerloop_shiba_grounded_11",
+        "layerloop_shiba_grounded_12",
+        "layerloop_shiba_grounded_13",
+        "layerloop_shiba_grounded_14",
+        "layerloop_shiba_grounded_15"
+      ],
+      "rate": 5,
+      "el": "busy",
+      "move": "none",
+      "at": [
+        24,
+        24
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.6197,
+        94.5786,
+        17.486621
+      ],
+      "show_paws": false
+    },
+    "cross": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "cross",
+      "move": "none",
+      "at": [
+        54,
+        54
+      ],
+      "scale": 0.63,
+      "body_place": [
+        0.68,
+        68.84,
+        -7.56
+      ],
+      "show_paws": false
+    },
+    "pen": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "pen",
+      "move": "none",
+      "at": [
+        18,
+        128
+      ],
+      "scale": 0.65,
+      "body_place": [
+        0.7,
+        60.6,
+        18.451
+      ],
+      "show_paws": false
+    },
+    "ns": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "ns",
+      "move": "none",
+      "at": [
+        127,
+        145
+      ],
+      "scale": 0.65,
+      "body_place": [
+        0.526,
+        118.388,
+        92.36318
+      ],
+      "show_paws": false
+    },
+    "we": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "we",
+      "move": "none",
+      "at": [
+        127,
+        120
+      ],
+      "scale": 0.65,
+      "body_place": [
+        0.507,
+        46.894,
+        135.381
+      ],
+      "show_paws": false
+    },
+    "nwse": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "nwse",
+      "move": "none",
+      "at": [
+        145,
+        175
+      ],
+      "scale": 0.65,
+      "body_place": [
+        0.5962,
+        50.8004,
+        -6.126
+      ],
+      "show_paws": false
+    },
+    "nesw": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "nesw",
+      "move": "none",
+      "at": [
+        110,
+        175
+      ],
+      "scale": 0.65,
+      "body_place": [
+        0.5962,
+        15.8004,
+        -6.126
+      ],
+      "show_paws": false
+    },
+    "up": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "up",
+      "move": "none",
+      "at": [
+        186,
+        92
+      ],
+      "scale": 0.65,
+      "body_place": [
+        0.72,
+        -27.88,
+        72.9496
+      ],
+      "show_paws": false
+    },
+    "pin": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "pin",
+      "move": "none",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.6718,
+        81.3484,
+        2.272974
+      ],
+      "show_paws": false
+    },
+    "person": {
+      "pose": "layerloop_shiba_grounded_00",
+      "cycle": [
+        "layerloop_shiba_grounded_00"
+      ],
+      "rate": 5,
+      "el": "person",
+      "move": "none",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.6718,
+        81.3484,
+        2.272974
+      ],
+      "show_paws": false
+    }
+  },
   "cells": {
-    "arrow":  {"pose": "cling", "grip": true, "el": "arrow", "at": [14, 68], "scale": 1.0, "move": "breathe", "shapes": {
-        "dart":      {"pose": "clingdart",      "at": [14, 68], "scale": 1.117, "front": true},
-        "chunky":    {"pose": "clingchunky",    "at": [22, 68], "scale": 0.924, "front": true},
-        "sprout":    {"pose": "clingsprout",    "at": [14, 68], "scale": 0.834, "front": true},
-        "hearttail": {"pose": "clinghearttail", "at": [14, 68], "scale": 0.819, "front": true},
-        "drop":      {"pose": "clingdrop",      "at": [14, 68], "scale": 0.886, "front": true},
-        "tail":      {"pose": "clingtail",      "at": [14, 68], "scale": 0.914, "front": true},
-        "pebble":    {"pose": "clingpebble",    "at": [14, 68], "scale": 0.896, "front": true},
-        "chubby":    {"pose": "clingchubby",    "at": [20, 68], "scale": 0.819, "front": true},
-        "bean":      {"pose": "clingbean",      "at": [20, 68], "scale": 0.831, "front": true}}},
-    "help":   {"pose": "aim", "flip": true, "el": "help", "at": [16, 16], "scale": 0.6, "move": "breathe"},
-    "up":     {"pose": "hug", "el": "up", "at": [186, 92], "scale": 0.65, "move": "breathe"},
-    "busy":   {"pose": "chase", "el": "busy", "frames": 40, "rate": 2, "at": [24, 24], "scale": 0.6, "move": "bob"},
-    "wait":   {"pose": "chase", "el": "wait", "frames": 40, "rate": 2, "at": [56, 48], "scale": 0.65, "move": "bob"},
-    "cross":  {"pose": "watch", "el": "cross", "at": [54, 54], "scale": 0.7, "move": "breathe", "tilt": [0, 1.5, 4.0, 6.5, 8.2, 9.0, 9.0, 9.0, 8.8, 9.0, 8.8, 8.0, 6.5, 4.5, 2.5, 1.0, 0, -1.5, -3.0, -3.5, -2.5, -1.0, -0.3, 0]},
-    "ibeam":  {"pose": "watch", "el": "ibeam", "at": [54, 54], "scale": 0.7, "move": "breathe", "tilt": [0, 1.5, 4.0, 6.5, 8.2, 9.0, 9.0, 9.0, 8.8, 9.0, 8.8, 8.0, 6.5, 4.5, 2.5, 1.0, 0, -1.5, -3.0, -3.5, -2.5, -1.0, -0.3, 0]},
-    "pen":    {"pose": "watch", "el": "pen", "at": [18, 128], "scale": 0.65, "move": "breathe", "tilt": [0, 1.5, 4.0, 6.5, 8.2, 9.0, 9.0, 9.0, 8.8, 9.0, 8.8, 8.0, 6.5, 4.5, 2.5, 1.0, 0, -1.5, -3.0, -3.5, -2.5, -1.0, -0.3, 0]},
-    "no":     {"pose": "sulk", "el": "no", "at": [46, 50], "scale": 0.6, "move": "breathe"},
-    "ns":     {"pose": "ns", "el": "ns", "at": [127, 145], "scale": 0.65, "move": "breathe"},
-    "we":     {"pose": "we", "el": "we", "at": [127, 120], "scale": 0.65, "move": "breathe"},
-    "nwse":   {"pose": "nwse", "el": "nwse", "at": [145, 175], "scale": 0.65, "move": "breathe"},
-    "nesw":   {"pose": "nesw", "el": "nesw", "at": [110, 175], "scale": 0.65, "move": "breathe"},
-    "move":   {"pose": "stretch", "el": "move", "at": [128, 140], "scale": 0.65, "move": "breathe"},
-    "hand":   {"pose": "point", "el": null, "hot": [193, 61], "move": "none"},
-    "pin":    {"pose": "peep", "el": "pin", "at": [14, 14], "scale": 0.6, "move": "sway"},
-    "person": {"pose": "peep", "el": "person", "at": [14, 14], "scale": 0.6, "move": "sway"}
+    "arrow": {
+      "pose": "cling",
+      "grip": true,
+      "el": "arrow",
+      "at": [
+        14,
+        68
+      ],
+      "scale": 1.0,
+      "move": "breathe",
+      "shapes": {
+        "dart": {
+          "pose": "clingdart",
+          "at": [
+            14,
+            68
+          ],
+          "scale": 1.117,
+          "front": true
+        },
+        "chunky": {
+          "pose": "clingchunky",
+          "at": [
+            22,
+            68
+          ],
+          "scale": 0.924,
+          "front": true
+        },
+        "sprout": {
+          "pose": "clingsprout",
+          "at": [
+            14,
+            68
+          ],
+          "scale": 0.834,
+          "front": true
+        },
+        "hearttail": {
+          "pose": "clinghearttail",
+          "at": [
+            14,
+            68
+          ],
+          "scale": 0.819,
+          "front": true
+        },
+        "drop": {
+          "pose": "clingdrop",
+          "at": [
+            14,
+            68
+          ],
+          "scale": 0.886,
+          "front": true
+        },
+        "tail": {
+          "pose": "clingtail",
+          "at": [
+            14,
+            68
+          ],
+          "scale": 0.914,
+          "front": true
+        },
+        "pebble": {
+          "pose": "clingpebble",
+          "at": [
+            14,
+            68
+          ],
+          "scale": 0.896,
+          "front": true
+        },
+        "chubby": {
+          "pose": "clingchubby",
+          "at": [
+            20,
+            68
+          ],
+          "scale": 0.819,
+          "front": true
+        },
+        "bean": {
+          "pose": "clingbean",
+          "at": [
+            20,
+            68
+          ],
+          "scale": 0.831,
+          "front": true
+        }
+      }
+    },
+    "help": {
+      "pose": "aim",
+      "flip": true,
+      "el": "help",
+      "at": [
+        16,
+        16
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "up": {
+      "pose": "hug",
+      "el": "up",
+      "at": [
+        186,
+        92
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "busy": {
+      "pose": "chase",
+      "el": "busy",
+      "frames": 40,
+      "rate": 2,
+      "at": [
+        24,
+        24
+      ],
+      "scale": 0.6,
+      "move": "bob"
+    },
+    "wait": {
+      "pose": "chase",
+      "el": "wait",
+      "frames": 40,
+      "rate": 2,
+      "at": [
+        56,
+        48
+      ],
+      "scale": 0.65,
+      "move": "bob"
+    },
+    "cross": {
+      "pose": "watch",
+      "el": "cross",
+      "at": [
+        54,
+        54
+      ],
+      "scale": 0.7,
+      "move": "breathe",
+      "tilt": [
+        0,
+        1.5,
+        4.0,
+        6.5,
+        8.2,
+        9.0,
+        9.0,
+        9.0,
+        8.8,
+        9.0,
+        8.8,
+        8.0,
+        6.5,
+        4.5,
+        2.5,
+        1.0,
+        0,
+        -1.5,
+        -3.0,
+        -3.5,
+        -2.5,
+        -1.0,
+        -0.3,
+        0
+      ]
+    },
+    "ibeam": {
+      "pose": "watch",
+      "el": "ibeam",
+      "at": [
+        54,
+        54
+      ],
+      "scale": 0.7,
+      "move": "breathe",
+      "tilt": [
+        0,
+        1.5,
+        4.0,
+        6.5,
+        8.2,
+        9.0,
+        9.0,
+        9.0,
+        8.8,
+        9.0,
+        8.8,
+        8.0,
+        6.5,
+        4.5,
+        2.5,
+        1.0,
+        0,
+        -1.5,
+        -3.0,
+        -3.5,
+        -2.5,
+        -1.0,
+        -0.3,
+        0
+      ]
+    },
+    "pen": {
+      "pose": "watch",
+      "el": "pen",
+      "at": [
+        18,
+        128
+      ],
+      "scale": 0.65,
+      "move": "breathe",
+      "tilt": [
+        0,
+        1.5,
+        4.0,
+        6.5,
+        8.2,
+        9.0,
+        9.0,
+        9.0,
+        8.8,
+        9.0,
+        8.8,
+        8.0,
+        6.5,
+        4.5,
+        2.5,
+        1.0,
+        0,
+        -1.5,
+        -3.0,
+        -3.5,
+        -2.5,
+        -1.0,
+        -0.3,
+        0
+      ]
+    },
+    "no": {
+      "pose": "sulk",
+      "el": "no",
+      "at": [
+        46,
+        50
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "ns": {
+      "pose": "ns",
+      "el": "ns",
+      "at": [
+        127,
+        145
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "we": {
+      "pose": "we",
+      "el": "we",
+      "at": [
+        127,
+        120
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "nwse": {
+      "pose": "nwse",
+      "el": "nwse",
+      "at": [
+        145,
+        175
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "nesw": {
+      "pose": "nesw",
+      "el": "nesw",
+      "at": [
+        110,
+        175
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "move": {
+      "pose": "stretch",
+      "el": "move",
+      "at": [
+        128,
+        140
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "hand": {
+      "pose": "point",
+      "el": null,
+      "hot": [
+        193,
+        61
+      ],
+      "move": "none"
+    },
+    "pin": {
+      "pose": "peep",
+      "el": "pin",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.6,
+      "move": "sway"
+    },
+    "person": {
+      "pose": "peep",
+      "el": "person",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.6,
+      "move": "sway"
+    }
   }
 }

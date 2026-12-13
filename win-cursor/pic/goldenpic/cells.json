@@ -1,24 +1,621 @@
 {
   "frames": 24,
   "rate": 5,
+  "arrow_motion": {
+    "pose": "layerloop_golden_contact_00",
+    "cycle": [
+      "layerloop_golden_contact_00",
+      "layerloop_golden_contact_01",
+      "layerloop_golden_contact_02",
+      "layerloop_golden_contact_03",
+      "layerloop_golden_contact_04",
+      "layerloop_golden_contact_05",
+      "layerloop_golden_contact_06",
+      "layerloop_golden_contact_07",
+      "layerloop_golden_contact_08",
+      "layerloop_golden_contact_09",
+      "layerloop_golden_contact_10",
+      "layerloop_golden_contact_11",
+      "layerloop_golden_contact_12",
+      "layerloop_golden_contact_13",
+      "layerloop_golden_contact_14",
+      "layerloop_golden_contact_15"
+    ],
+    "rate": 4,
+    "at": [
+      14,
+      68
+    ],
+    "scale": 0.88
+  },
+  "arrow_layout": {
+    "edge": {
+      "body_place": [
+        0.94,
+        15,
+        11
+      ],
+      "pointer_fit": 0.96
+    },
+    "round": {
+      "body_place": [
+        0.9,
+        25,
+        18
+      ],
+      "pointer_fit": 0.88
+    },
+    "decorated": {
+      "body_place": [
+        0.92,
+        20,
+        15
+      ],
+      "pointer_fit": 0.91
+    },
+    "sprout": {
+      "pointer_fit": 0.9
+    },
+    "dart": {
+      "body_place": [
+        0.87,
+        25,
+        20
+      ],
+      "pointer_fit": 0.86
+    },
+    "chunky": {
+      "body_place": [
+        0.87,
+        25,
+        20
+      ],
+      "pointer_fit": 0.84
+    },
+    "tail": {
+      "body_place": [
+        0.9,
+        24,
+        18
+      ],
+      "pointer_fit": 0.82
+    }
+  },
+  "role_assets": {
+    "ibeam": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "ibeam",
+      "move": "none",
+      "at": [
+        20,
+        108
+      ],
+      "scale": 0.6,
+      "body_place": [
+        0.66,
+        7.04,
+        21.606
+      ],
+      "show_paws": false
+    },
+    "wait": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00",
+        "layerloop_golden_contact_01",
+        "layerloop_golden_contact_02",
+        "layerloop_golden_contact_03",
+        "layerloop_golden_contact_04",
+        "layerloop_golden_contact_05",
+        "layerloop_golden_contact_06",
+        "layerloop_golden_contact_07",
+        "layerloop_golden_contact_08",
+        "layerloop_golden_contact_09",
+        "layerloop_golden_contact_10",
+        "layerloop_golden_contact_11",
+        "layerloop_golden_contact_12",
+        "layerloop_golden_contact_13",
+        "layerloop_golden_contact_14",
+        "layerloop_golden_contact_15"
+      ],
+      "rate": 5,
+      "el": "wait",
+      "move": "none",
+      "at": [
+        42,
+        40
+      ],
+      "scale": 0.486,
+      "body_place": [
+        0.78,
+        40.32,
+        -62.102
+      ],
+      "show_paws": false
+    },
+    "no": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "no",
+      "move": "none",
+      "at": [
+        206,
+        46
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.76,
+        58.2,
+        26.12
+      ],
+      "show_paws": false
+    },
+    "move": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "move",
+      "move": "none",
+      "at": [
+        42,
+        42
+      ],
+      "scale": 0.4455,
+      "body_place": [
+        0.73,
+        -36.88,
+        22.76
+      ],
+      "show_paws": false
+    },
+    "hand": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "hand",
+      "move": "none",
+      "at": [
+        205,
+        99
+      ],
+      "scale": 0.52,
+      "body_place": [
+        0.73,
+        -13.15,
+        42.943
+      ],
+      "show_paws": false
+    },
+    "help": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "help",
+      "move": "none",
+      "at": [
+        12,
+        16
+      ],
+      "scale": 0.486,
+      "body_place": [
+        0.7085,
+        71.324,
+        -26.24265
+      ],
+      "show_paws": false
+    },
+    "busy": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00",
+        "layerloop_golden_contact_01",
+        "layerloop_golden_contact_02",
+        "layerloop_golden_contact_03",
+        "layerloop_golden_contact_04",
+        "layerloop_golden_contact_05",
+        "layerloop_golden_contact_06",
+        "layerloop_golden_contact_07",
+        "layerloop_golden_contact_08",
+        "layerloop_golden_contact_09",
+        "layerloop_golden_contact_10",
+        "layerloop_golden_contact_11",
+        "layerloop_golden_contact_12",
+        "layerloop_golden_contact_13",
+        "layerloop_golden_contact_14",
+        "layerloop_golden_contact_15"
+      ],
+      "rate": 5,
+      "el": "busy",
+      "move": "none",
+      "at": [
+        24,
+        24
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.77,
+        -39.12,
+        76.24
+      ],
+      "show_paws": false
+    },
+    "cross": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "cross",
+      "move": "none",
+      "at": [
+        52,
+        48
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.68,
+        63.92,
+        -41.012
+      ],
+      "show_paws": false
+    },
+    "pen": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "pen",
+      "move": "none",
+      "at": [
+        70,
+        70
+      ],
+      "scale": 0.5265,
+      "body_place": [
+        0.7,
+        -6.85,
+        15.4
+      ],
+      "show_paws": false
+    },
+    "ns": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "ns",
+      "move": "none",
+      "at": [
+        36,
+        140
+      ],
+      "scale": 0.65,
+      "body_place": [
+        0.71,
+        20.24,
+        47.061
+      ],
+      "show_paws": false
+    },
+    "we": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "we",
+      "move": "none",
+      "at": [
+        128,
+        36
+      ],
+      "scale": 0.65,
+      "body_place": [
+        0.72,
+        16.04,
+        -3.36
+      ],
+      "show_paws": false
+    },
+    "nwse": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "nwse",
+      "move": "none",
+      "at": [
+        44,
+        44
+      ],
+      "scale": 0.6,
+      "body_place": [
+        0.72,
+        44.68,
+        -50.248
+      ],
+      "show_paws": false
+    },
+    "nesw": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "nesw",
+      "move": "none",
+      "at": [
+        44,
+        44
+      ],
+      "scale": 0.6,
+      "body_place": [
+        0.72,
+        44.68,
+        -50.248
+      ],
+      "show_paws": false
+    },
+    "up": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "up",
+      "move": "none",
+      "at": [
+        222,
+        55
+      ],
+      "scale": 0.55,
+      "body_place": [
+        0.72,
+        11.4,
+        5.752
+      ],
+      "show_paws": false
+    },
+    "pin": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "pin",
+      "move": "none",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.76,
+        -38.56,
+        67.12
+      ],
+      "show_paws": false
+    },
+    "person": {
+      "pose": "layerloop_golden_contact_00",
+      "cycle": [
+        "layerloop_golden_contact_00"
+      ],
+      "rate": 5,
+      "el": "person",
+      "move": "none",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.76,
+        -38.56,
+        67.12
+      ],
+      "show_paws": false
+    }
+  },
   "cells": {
-    "arrow":  {"pose": "cling", "grip": true, "el": "arrow", "at": [14, 68], "scale": 1.0, "move": "breathe", "shapes": {
-        "cutout":    {"at": [11, 81], "scale": 0.8}}},
-    "help":   {"pose": "aim", "el": "help", "at": [12, 16], "scale": 0.6, "move": "breathe"},
-    "up":     {"pose": "hug", "el": "up", "at": [222, 55], "scale": 0.55, "move": "breathe"},
-    "busy":   {"pose": "chase", "el": "busy", "frames": 40, "rate": 2, "at": [24, 24], "scale": 0.6, "move": "bob"},
-    "wait":   {"pose": "wait", "el": "wait", "frames": 40, "rate": 2, "at": [42, 40], "scale": 0.6, "move": "bob"},
-    "cross":  {"pose": "watch", "el": "cross", "at": [52, 48], "scale": 0.6, "move": "breathe"},
-    "ibeam":  {"pose": "watch", "el": "ibeam", "at": [20, 108], "scale": 0.6, "move": "breathe"},
-    "pen":    {"pose": "watch", "el": "pen", "at": [70, 70], "scale": 0.65, "move": "breathe"},
-    "no":     {"pose": "sulk", "el": "no", "at": [206, 46], "scale": 0.6, "move": "breathe"},
-    "ns":     {"pose": "ns", "el": "ns", "at": [36, 140], "scale": 0.65, "move": "breathe"},
-    "we":     {"pose": "we", "el": "we", "at": [128, 36], "scale": 0.65, "move": "breathe"},
-    "nwse":   {"pose": "nwse", "el": "nwse", "at": [44, 44], "scale": 0.6, "move": "breathe"},
-    "nesw":   {"pose": "nesw", "el": "nesw", "at": [44, 44], "scale": 0.6, "move": "breathe"},
-    "move":   {"pose": "stretch", "el": "move", "at": [42, 42], "scale": 0.55, "move": "breathe"},
-    "hand":   {"pose": "point", "el": null, "hot": [205, 99], "move": "none"},
-    "pin":    {"pose": "peep", "el": "pin", "at": [14, 14], "scale": 0.6, "move": "sway"},
-    "person": {"pose": "peep", "el": "person", "at": [14, 14], "scale": 0.6, "move": "sway"}
+    "arrow": {
+      "pose": "cling",
+      "grip": true,
+      "el": "arrow",
+      "at": [
+        14,
+        68
+      ],
+      "scale": 1.0,
+      "move": "breathe",
+      "shapes": {
+        "cutout": {
+          "at": [
+            11,
+            81
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "help": {
+      "pose": "aim",
+      "el": "help",
+      "at": [
+        12,
+        16
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "up": {
+      "pose": "hug",
+      "el": "up",
+      "at": [
+        222,
+        55
+      ],
+      "scale": 0.55,
+      "move": "breathe"
+    },
+    "busy": {
+      "pose": "chase",
+      "el": "busy",
+      "frames": 40,
+      "rate": 2,
+      "at": [
+        24,
+        24
+      ],
+      "scale": 0.6,
+      "move": "bob"
+    },
+    "wait": {
+      "pose": "wait",
+      "el": "wait",
+      "frames": 40,
+      "rate": 2,
+      "at": [
+        42,
+        40
+      ],
+      "scale": 0.6,
+      "move": "bob"
+    },
+    "cross": {
+      "pose": "watch",
+      "el": "cross",
+      "at": [
+        52,
+        48
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "ibeam": {
+      "pose": "watch",
+      "el": "ibeam",
+      "at": [
+        20,
+        108
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "pen": {
+      "pose": "watch",
+      "el": "pen",
+      "at": [
+        70,
+        70
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "no": {
+      "pose": "sulk",
+      "el": "no",
+      "at": [
+        206,
+        46
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "ns": {
+      "pose": "ns",
+      "el": "ns",
+      "at": [
+        36,
+        140
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "we": {
+      "pose": "we",
+      "el": "we",
+      "at": [
+        128,
+        36
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "nwse": {
+      "pose": "nwse",
+      "el": "nwse",
+      "at": [
+        44,
+        44
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "nesw": {
+      "pose": "nesw",
+      "el": "nesw",
+      "at": [
+        44,
+        44
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "move": {
+      "pose": "stretch",
+      "el": "move",
+      "at": [
+        42,
+        42
+      ],
+      "scale": 0.55,
+      "move": "breathe"
+    },
+    "hand": {
+      "pose": "point",
+      "el": null,
+      "hot": [
+        205,
+        99
+      ],
+      "move": "none"
+    },
+    "pin": {
+      "pose": "peep",
+      "el": "pin",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.6,
+      "move": "sway"
+    },
+    "person": {
+      "pose": "peep",
+      "el": "person",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.6,
+      "move": "sway"
+    }
   }
 }

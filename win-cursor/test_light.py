@@ -595,7 +595,8 @@ print("커서 표식 OK — 화살표 칸마다 커서(홀수)와 동물(짝수)
 # 두면 모양 화살표가 앞발에서 13–30px 떨어져 발이 허공을 쥔다(2026-10-18 사용자). 앞발 층 무게중심에서 테두리까지 거리가 기본
 # 화살표 때와 6px 안이어야 한다. 맞춘 값은 cutout 0.2 · dart 5.3 · chunky 4.6px 차였다
 for sid, pic in hdpic.PICS.items():
-    for rid, c in pic.cells.items():
+    for rid in pic.cells:
+        c = pic.cell_config(rid)
         if not c.get("grip"):
             continue
         pts = []
@@ -622,6 +623,40 @@ for sid, pic in hdpic.PICS.items():
             d = [hdpic._edge(shp, f["at"], f["scale"])(x, y) for x, y in pts]
             assert pts and all(abs(p - q) <= 6 for p, q in zip(d, d0)), f"{sid}/{rid}@{shp} 앞발이 화살표에서 뜸 {d} (기본 {d0})"
 print("그림 결 OK — 앞발이 잡는 칸은 모양 탭에서도 화살표 테두리에 붙어 있다")
+
+# 강아지 모션과 화살표 기호의 독립 조합: 모양 탭은 pose/장/시간/클릭점을 바꾸지 않는다.
+loops = [(sid, pic) for sid, pic in hdpic.PICS.items() if pic.arrow_motion is not None]
+assert len(loops) == 10, [sid for sid, _ in loops]
+for sid, pic in loops:
+    config = pic.cell_config("arrow")
+    n, delay = hdpic.frames(sid, "arrow")
+    click = hdpic.hot(sid, "arrow")
+    assert n == len(config["cycle"]) == 16 and delay > 0 and click == (14 / hdpic.U, 68 / hdpic.U)
+    assert "shapes" not in config and "grip" not in config
+    for shape in build.SHAPES:
+        name = build.shape_of(shape["id"])
+        key = f"{sid}@{name}" if name else sid
+        variant = pic.cell_config("arrow", name)
+        assert variant["el"] == config["el"] == "arrow" and variant["at"] == config["at"]
+        assert hdpic.frames(key, "arrow") == (n, delay) and hdpic.hot(key, "arrow") == click
+        if sid == "dachshundpic" and name:
+            assert variant["pose"].startswith("side_pebble_") and not variant["show_paws"]
+        else:
+            assert variant["cycle"] == config["cycle"]
+        if sid in ("bichonpic", "huskypic", "poodlepic"):
+            assert not variant["show_paws"] and not pic.paws(variant["pose"])
+# Regression: swapping shapes shouldn't be a no-op, and using the rounded shape shouldn't freeze the dog.
+for shape in ("classic", "pebble"):
+    sid = "dachshundpic" if shape == "classic" else "dachshundpic@pebble"
+    first = hdpic.render(sid, "arrow", 0)
+    later = hdpic.render(sid, "arrow", 0.25)
+    assert first[1] == later[1] == (14, 68) and first[0] != later[0]
+    if shape == "classic":
+        classic = first
+    else:
+        assert first[0] != classic[0]
+print("그림 결 OK — 10종 × 11모양의 강아지 모션, 재생 속도, 핫스팟이 모양 선택과 독립")
+
 
 
 # ── 고화질 구성표 — 움직이는 칸만 여러 장(hd.frames)으로 굽고, .ani 를 거꾸로 읽어 시안에 쓴다 ───────────────

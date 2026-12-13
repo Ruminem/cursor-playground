@@ -1,24 +1,666 @@
 {
   "frames": 24,
   "rate": 5,
+  "arrow_motion": {
+    "pose": "pom_contact_v2_00",
+    "cycle": [
+      "pom_contact_v2_00",
+      "pom_contact_v2_01",
+      "pom_contact_v2_02",
+      "pom_contact_v2_03",
+      "pom_contact_v2_04",
+      "pom_contact_v2_05",
+      "pom_contact_v2_06",
+      "pom_contact_v2_07",
+      "pom_contact_v2_08",
+      "pom_contact_v2_09",
+      "pom_contact_v2_10",
+      "pom_contact_v2_11",
+      "pom_contact_v2_12",
+      "pom_contact_v2_13",
+      "pom_contact_v2_14",
+      "pom_contact_v2_15"
+    ],
+    "rate": 4,
+    "at": [
+      14,
+      68
+    ],
+    "scale": 0.85,
+    "show_paws": false,
+    "body_place": [
+      0.93,
+      5,
+      16
+    ]
+  },
+  "arrow_layout": {
+    "decorated": {
+      "body_place": [
+        0.95,
+        12,
+        10
+      ],
+      "show_paws": false
+    },
+    "round": {
+      "body_place": [
+        0.96,
+        9,
+        8
+      ],
+      "show_paws": false
+    },
+    "sprout": {
+      "pointer_fit": 0.95
+    },
+    "drop": {
+      "body_place": [
+        0.85,
+        34,
+        26
+      ],
+      "show_paws": false,
+      "pointer_fit": 0.91
+    },
+    "pebble": {
+      "body_place": [
+        0.87,
+        30,
+        22
+      ],
+      "show_paws": false,
+      "pointer_fit": 0.94
+    },
+    "hearttail": {
+      "body_place": [
+        0.87,
+        30,
+        22
+      ],
+      "show_paws": false,
+      "pointer_fit": 0.94
+    },
+    "tail": {
+      "body_place": [
+        0.87,
+        30,
+        22
+      ],
+      "show_paws": false,
+      "pointer_fit": 0.94
+    },
+    "cutout": {
+      "body_place": [
+        0.88,
+        26,
+        24
+      ],
+      "show_paws": false,
+      "pointer_fit": 0.94
+    },
+    "chunky": {
+      "body_place": [
+        0.88,
+        26,
+        24
+      ],
+      "show_paws": false,
+      "pointer_fit": 0.94
+    },
+    "dart": {
+      "body_place": [
+        0.88,
+        26,
+        24
+      ],
+      "show_paws": false,
+      "pointer_fit": 0.94
+    },
+    "edge": {
+      "body_place": [
+        1.0,
+        0,
+        0
+      ]
+    }
+  },
+  "role_assets": {
+    "ibeam": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "ibeam",
+      "move": "none",
+      "at": [
+        24,
+        100
+      ],
+      "scale": 0.6,
+      "body_place": [
+        0.66,
+        9.72,
+        18.7342
+      ],
+      "show_paws": false
+    },
+    "wait": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00",
+        "pom_contact_v2_01",
+        "pom_contact_v2_02",
+        "pom_contact_v2_03",
+        "pom_contact_v2_04",
+        "pom_contact_v2_05",
+        "pom_contact_v2_06",
+        "pom_contact_v2_07",
+        "pom_contact_v2_08",
+        "pom_contact_v2_09",
+        "pom_contact_v2_10",
+        "pom_contact_v2_11",
+        "pom_contact_v2_12",
+        "pom_contact_v2_13",
+        "pom_contact_v2_14",
+        "pom_contact_v2_15"
+      ],
+      "rate": 5,
+      "el": "wait",
+      "move": "none",
+      "at": [
+        42,
+        40
+      ],
+      "scale": 0.486,
+      "body_place": [
+        0.78,
+        38.76,
+        -41.24
+      ],
+      "show_paws": false
+    },
+    "no": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "no",
+      "move": "none",
+      "at": [
+        42,
+        42
+      ],
+      "scale": 0.486,
+      "body_place": [
+        0.76,
+        40.92,
+        -40.08
+      ],
+      "show_paws": false
+    },
+    "move": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "move",
+      "move": "none",
+      "at": [
+        42,
+        42
+      ],
+      "scale": 0.4455,
+      "body_place": [
+        0.73,
+        -38.34,
+        44.66
+      ],
+      "show_paws": false
+    },
+    "hand": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "hand",
+      "move": "none",
+      "at": [
+        211,
+        115
+      ],
+      "scale": 0.52,
+      "body_place": [
+        0.73,
+        -7.88,
+        64.6151
+      ],
+      "show_paws": false
+    },
+    "help": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "help",
+      "move": "none",
+      "at": [
+        16,
+        16
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.6414,
+        87.7988,
+        -7.475582
+      ],
+      "show_paws": false
+    },
+    "busy": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00",
+        "pom_contact_v2_01",
+        "pom_contact_v2_02",
+        "pom_contact_v2_03",
+        "pom_contact_v2_04",
+        "pom_contact_v2_05",
+        "pom_contact_v2_06",
+        "pom_contact_v2_07",
+        "pom_contact_v2_08",
+        "pom_contact_v2_09",
+        "pom_contact_v2_10",
+        "pom_contact_v2_11",
+        "pom_contact_v2_12",
+        "pom_contact_v2_13",
+        "pom_contact_v2_14",
+        "pom_contact_v2_15"
+      ],
+      "rate": 5,
+      "el": "busy",
+      "move": "none",
+      "at": [
+        24,
+        24
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.6467,
+        -31.5319,
+        106.4914
+      ],
+      "show_paws": false
+    },
+    "cross": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "cross",
+      "move": "none",
+      "at": [
+        52,
+        48
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.68,
+        62.56,
+        -35.44
+      ],
+      "show_paws": false
+    },
+    "pen": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "pen",
+      "move": "none",
+      "at": [
+        70,
+        70
+      ],
+      "scale": 0.5265,
+      "body_place": [
+        0.7,
+        -7.9,
+        36.4
+      ],
+      "show_paws": false
+    },
+    "ns": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "ns",
+      "move": "none",
+      "at": [
+        36,
+        140
+      ],
+      "scale": 0.65,
+      "body_place": [
+        0.71,
+        18.82,
+        52.5777
+      ],
+      "show_paws": false
+    },
+    "we": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "we",
+      "move": "none",
+      "at": [
+        128,
+        36
+      ],
+      "scale": 0.65,
+      "body_place": [
+        0.72,
+        14.96,
+        18.24
+      ],
+      "show_paws": false
+    },
+    "nwse": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "nwse",
+      "move": "none",
+      "at": [
+        44,
+        44
+      ],
+      "scale": 0.6,
+      "body_place": [
+        0.72,
+        43.24,
+        -37.76
+      ],
+      "show_paws": false
+    },
+    "nesw": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "nesw",
+      "move": "none",
+      "at": [
+        44,
+        44
+      ],
+      "scale": 0.6,
+      "body_place": [
+        0.72,
+        43.24,
+        -37.76
+      ],
+      "show_paws": false
+    },
+    "up": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "up",
+      "move": "none",
+      "at": [
+        222,
+        55
+      ],
+      "scale": 0.55,
+      "body_place": [
+        0.72,
+        10.68,
+        11.3464
+      ],
+      "show_paws": false
+    },
+    "pin": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "pin",
+      "move": "none",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.6515,
+        85.213,
+        -10.719195
+      ],
+      "show_paws": false
+    },
+    "person": {
+      "pose": "pom_contact_v2_00",
+      "cycle": [
+        "pom_contact_v2_00"
+      ],
+      "rate": 5,
+      "el": "person",
+      "move": "none",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.54,
+      "body_place": [
+        0.6515,
+        85.213,
+        -10.719195
+      ],
+      "show_paws": false
+    }
+  },
   "cells": {
-    "arrow":  {"pose": "cling", "grip": true, "el": "arrow", "at": [14, 68], "scale": 1.0, "move": "breathe", "shapes": {
-        "dart": {"pose": "clingdart", "at": [14, 68], "scale": 1.117}}},
-    "help":   {"pose": "aim", "el": "help", "at": [16, 16], "scale": 0.6, "move": "breathe"},
-    "up":     {"pose": "hug", "el": "up", "at": [222, 55], "scale": 0.55, "move": "breathe"},
-    "busy":   {"pose": "chase", "el": "busy", "frames": 40, "rate": 2, "at": [24, 24], "scale": 0.6, "move": "bob"},
-    "wait":   {"pose": "wait", "el": "wait", "frames": 40, "rate": 2, "at": [42, 40], "scale": 0.6, "move": "bob"},
-    "cross":  {"pose": "watch", "el": "cross", "at": [52, 48], "scale": 0.6, "move": "breathe"},
-    "ibeam":  {"pose": "watch", "el": "ibeam", "at": [24, 100], "scale": 0.6, "move": "breathe"},
-    "pen":    {"pose": "watch", "el": "pen", "at": [70, 70], "scale": 0.65, "move": "breathe"},
-    "no":     {"pose": "sulk", "el": "no", "at": [42, 42], "scale": 0.6, "move": "breathe"},
-    "ns":     {"pose": "ns", "el": "ns", "at": [36, 140], "scale": 0.65, "move": "breathe"},
-    "we":     {"pose": "we", "el": "we", "at": [128, 36], "scale": 0.65, "move": "breathe"},
-    "nwse":   {"pose": "nwse", "el": "nwse", "at": [44, 44], "scale": 0.6, "move": "breathe"},
-    "nesw":   {"pose": "nesw", "el": "nesw", "at": [44, 44], "scale": 0.6, "move": "breathe"},
-    "move":   {"pose": "stretch", "el": "move", "at": [42, 42], "scale": 0.55, "move": "breathe"},
-    "hand":   {"pose": "point", "el": null, "hot": [211, 115], "move": "none"},
-    "pin":    {"pose": "peep", "el": "pin", "at": [14, 14], "scale": 0.6, "move": "sway"},
-    "person": {"pose": "peep", "el": "person", "at": [14, 14], "scale": 0.6, "move": "sway"}
+    "arrow": {
+      "pose": "cling",
+      "grip": true,
+      "el": "arrow",
+      "at": [
+        14,
+        68
+      ],
+      "scale": 1.0,
+      "move": "breathe",
+      "shapes": {
+        "dart": {
+          "pose": "clingdart",
+          "at": [
+            14,
+            68
+          ],
+          "scale": 1.117
+        }
+      }
+    },
+    "help": {
+      "pose": "aim",
+      "el": "help",
+      "at": [
+        16,
+        16
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "up": {
+      "pose": "hug",
+      "el": "up",
+      "at": [
+        222,
+        55
+      ],
+      "scale": 0.55,
+      "move": "breathe"
+    },
+    "busy": {
+      "pose": "chase",
+      "el": "busy",
+      "frames": 40,
+      "rate": 2,
+      "at": [
+        24,
+        24
+      ],
+      "scale": 0.6,
+      "move": "bob"
+    },
+    "wait": {
+      "pose": "wait",
+      "el": "wait",
+      "frames": 40,
+      "rate": 2,
+      "at": [
+        42,
+        40
+      ],
+      "scale": 0.6,
+      "move": "bob"
+    },
+    "cross": {
+      "pose": "watch",
+      "el": "cross",
+      "at": [
+        52,
+        48
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "ibeam": {
+      "pose": "watch",
+      "el": "ibeam",
+      "at": [
+        24,
+        100
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "pen": {
+      "pose": "watch",
+      "el": "pen",
+      "at": [
+        70,
+        70
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "no": {
+      "pose": "sulk",
+      "el": "no",
+      "at": [
+        42,
+        42
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "ns": {
+      "pose": "ns",
+      "el": "ns",
+      "at": [
+        36,
+        140
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "we": {
+      "pose": "we",
+      "el": "we",
+      "at": [
+        128,
+        36
+      ],
+      "scale": 0.65,
+      "move": "breathe"
+    },
+    "nwse": {
+      "pose": "nwse",
+      "el": "nwse",
+      "at": [
+        44,
+        44
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "nesw": {
+      "pose": "nesw",
+      "el": "nesw",
+      "at": [
+        44,
+        44
+      ],
+      "scale": 0.6,
+      "move": "breathe"
+    },
+    "move": {
+      "pose": "stretch",
+      "el": "move",
+      "at": [
+        42,
+        42
+      ],
+      "scale": 0.55,
+      "move": "breathe"
+    },
+    "hand": {
+      "pose": "point",
+      "el": null,
+      "hot": [
+        211,
+        115
+      ],
+      "move": "none"
+    },
+    "pin": {
+      "pose": "peep",
+      "el": "pin",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.6,
+      "move": "sway"
+    },
+    "person": {
+      "pose": "peep",
+      "el": "person",
+      "at": [
+        14,
+        14
+      ],
+      "scale": 0.6,
+      "move": "sway"
+    }
   }
 }

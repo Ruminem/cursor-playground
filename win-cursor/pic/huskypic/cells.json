@@ -1,6 +1,26 @@
 {
   "frames": 24,
   "rate": 5,
+  "arrow_motion": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00", "husky_contact_v2_01", "husky_contact_v2_02", "husky_contact_v2_03", "husky_contact_v2_04", "husky_contact_v2_05", "husky_contact_v2_06", "husky_contact_v2_07", "husky_contact_v2_08", "husky_contact_v2_09", "husky_contact_v2_10", "husky_contact_v2_11", "husky_contact_v2_12", "husky_contact_v2_13", "husky_contact_v2_14", "husky_contact_v2_15"], "rate": 4, "at": [14, 68], "scale": 0.91, "show_paws": false},
+  "arrow_layout": {"decorated": {"body_place": [0.97, 7, 6]}, "round": {"body_place": [0.97, 7, 5]}, "sprout": {"pointer_fit": 0.96}},
+  "role_assets": {
+    "ibeam": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "ibeam", "move": "none", "at": [24, 100], "scale": 0.6, "body_place": [0.66, -4.8, 37.9138], "show_paws": false},
+    "wait": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00", "husky_contact_v2_01", "husky_contact_v2_02", "husky_contact_v2_03", "husky_contact_v2_04", "husky_contact_v2_05", "husky_contact_v2_06", "husky_contact_v2_07", "husky_contact_v2_08", "husky_contact_v2_09", "husky_contact_v2_10", "husky_contact_v2_11", "husky_contact_v2_12", "husky_contact_v2_13", "husky_contact_v2_14", "husky_contact_v2_15"], "rate": 5, "el": "wait", "move": "none", "at": [42, 40], "scale": 0.486, "body_place": [0.78, 21.6, -4.58], "show_paws": false},
+    "no": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "no", "move": "none", "at": [42, 42], "scale": 0.486, "body_place": [0.76, 24.2, -4.36], "show_paws": false},
+    "move": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "move", "move": "none", "at": [118, 50], "scale": 0.55, "body_place": [0.6948, 4.4002, 96.3572], "show_paws": false},
+    "hand": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "hand", "move": "none", "at": [194, 106], "scale": 0.52, "body_place": [0.73, -18.31, 76.8289], "show_paws": false},
+    "help": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "help", "move": "none", "at": [16, 16], "scale": 0.54, "body_place": [0.76, 64.2, 0.0068], "show_paws": false},
+    "busy": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00", "husky_contact_v2_01", "husky_contact_v2_02", "husky_contact_v2_03", "husky_contact_v2_04", "husky_contact_v2_05", "husky_contact_v2_06", "husky_contact_v2_07", "husky_contact_v2_08", "husky_contact_v2_09", "husky_contact_v2_10", "husky_contact_v2_11", "husky_contact_v2_12", "husky_contact_v2_13", "husky_contact_v2_14", "husky_contact_v2_15"], "rate": 5, "el": "busy", "move": "none", "at": [24, 24], "scale": 0.54, "body_place": [0.7125, 76.0, 12.475125], "show_paws": false},
+    "cross": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "cross", "move": "none", "at": [96, 52], "scale": 0.6, "body_place": [0.68, -15.18, 99.52], "show_paws": false},
+    "pen": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "pen", "move": "none", "at": [70, 70], "scale": 0.5265, "body_place": [0.6646, 87.832, -3.3106], "show_paws": false},
+    "ns": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "ns", "move": "none", "at": [36, 140], "scale": 0.65, "body_place": [0.71, 3.2, 73.2103], "show_paws": false},
+    "we": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "we", "move": "none", "at": [128, 36], "scale": 0.65, "body_place": [0.72, 10.28, 52.08], "show_paws": false},
+    "nwse": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "nwse", "move": "none", "at": [44, 44], "scale": 0.6, "body_place": [0.72, 27.4, -3.92], "show_paws": false},
+    "nesw": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "nesw", "move": "none", "at": [44, 44], "scale": 0.6, "body_place": [0.72, 27.4, -3.92], "show_paws": false},
+    "up": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "up", "move": "none", "at": [222, 55], "scale": 0.55, "body_place": [0.72, 17.16, 32.2696], "show_paws": false},
+    "pin": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "pin", "move": "none", "at": [14, 14], "scale": 0.54, "body_place": [0.76, 62.2, -1.9932], "show_paws": false},
+    "person": {"pose": "husky_contact_v2_00", "cycle": ["husky_contact_v2_00"], "rate": 5, "el": "person", "move": "none", "at": [14, 14], "scale": 0.54, "body_place": [0.76, 62.2, -1.9932], "show_paws": false}
+  },
   "cells": {
     "arrow":  {"pose": "cling", "grip": true, "el": "arrow", "at": [14, 68], "scale": 1.0, "move": "breathe"},
     "help":   {"pose": "aim", "el": "help", "at": [16, 16], "scale": 0.6, "move": "breathe"},
