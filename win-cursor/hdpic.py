@@ -9,6 +9,8 @@
   cells.<칸>.at        기호의 핫스팟을 둘 자리(256px). 커서 핫스팟도 여기다 — 기호와 핫스팟은 장마다 그대로고 개만 움직인다
   cells.<칸>.scale     hd 칸 그림 배율(1 이면 hd 화살표 그대로, 22칸 ≈ 176px)
   cells.<칸>.rot       기호를 핫스팟 축으로 돌리는 각(도, 시계 방향)
+  cells.<칸>.classic   기본 화살표에서만 덮어쓸 값. 모양 탭은 기존 칸을 그대로 쓴다
+  cells.<칸>.cycle     장마다 사용할 뒤쪽 포즈 이름 목록. 앞발 층은 pose 쪽을 공유하고, rate 틱마다 다음 장으로 간다
   cells.<칸>.grip      앞발 층이 화살표 테두리를 잡는 칸 — 모양 탭에서 그 모양 화살표의 배율 · 자리를 앞발에 맞춰 옮긴다(_fit)
   cells.<칸>.shapes    grip 칸의 모양별 포즈 {모양: {pose, scale, at}} — 그 모양을 잡고 그린 포즈가 있으면 _fit 대신 이 값(agy 안내 그림 자리).
                        "front": true 면 포즈를 기호 위에 통째로 얹는다 — 앱이 마젠타 위에 개를 그린 그대로라 앞 층이 필요 없다
@@ -123,13 +125,19 @@ class Pic:
             return (0.84, 0.86, 0.93), 1.0
         return (1.0, 0.99, 0.97), 1.0
 
-    def animated(self, name):
+    def cell_config(self, name, shape=None):
         c = self.cells[name]
-        return c.get("move", "none") != "none" or c.get("el") in ("busy", "wait")
+        return dict(c, **c["classic"]) if not shape and "classic" in c else c
 
-    def frames(self, name):
-        c = self.cells[name]
-        return (c.get("frames", self.NF), c.get("rate", self.RATE)) if self.animated(name) else (1, self.RATE)
+    def animated(self, name, shape=None):
+        c = self.cell_config(name, shape)
+        return bool(c.get("cycle")) or c.get("move", "none") != "none" or c.get("el") in ("busy", "wait")
+
+    def frames(self, name, shape=None):
+        c = self.cell_config(name, shape)
+        if c.get("cycle"):
+            return len(c["cycle"]), c.get("rate", self.RATE)
+        return (c.get("frames", self.NF), c.get("rate", self.RATE)) if self.animated(name, shape) else (1, self.RATE)
 
 
 def register(sid):
@@ -261,7 +269,7 @@ def _fit(sid, name, shape):
     """앞발이 화살표를 잡는 칸(cells.json "grip")의 모양 탭 — 앞발 층 무게중심마다 기본 화살표 테두리까지의 거리 · 방향을
     재고, 그 모양 화살표가 같은 거리 · 방향이 되는 배율 · 끝 자리를 찾는다. 돌리지 않고, 판 4px 안을 넘는 자리는 버린다.
     ponytail: 격자 찾기(배율 16 × 자리 25² 뒤 ±3px 다듬기)라 모양마다 몇 초 — 느리면 cells.json 에 값을 박는다"""
-    c = PICS[sid].cells[name]
+    c = PICS[sid].cell_config(name, shape)
     if not (shape and c.get("grip")):
         return c
     if shape in c.get("shapes", {}):
@@ -332,7 +340,9 @@ def _pic_render(sid, shape, name, frame):
         box = _box(_tilted(pic, c["pose"], 0)[3])
         back = _tilted(pic, c["pose"], t[round(frame * len(t)) % len(t)])
     else:
-        back = pic.img(c["pose"])
+        poses = c.get("cycle")
+        pose = poses[round(frame * len(poses)) % len(poses)] if poses else c["pose"]
+        back = pic.img(pose)
         box = _box(back[3])
     src = _motion(c.get("move", "none"), frame, box)
     flip = c.get("flip")
@@ -380,13 +390,13 @@ def render(style, name, frame=0.0):
 
 
 def frames(style, name):
-    sid = _split(style)[0]
-    return PICS[sid].frames(name) if sid else _frames(style, name)
+    sid, shape = _split(style)
+    return PICS[sid].frames(name, shape) if sid else _frames(style, name)
 
 
 def animated(style, name):
-    sid = _split(style)[0]
-    return PICS[sid].animated(name) if sid else _animated(style, name)
+    sid, shape = _split(style)
+    return PICS[sid].animated(name, shape) if sid else _animated(style, name)
 
 
 def hot(style, name):
