@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<title>cursor-playground 구성표</title>
+<title>마우스 커서 테마</title>
 <link rel="icon" type="image/png" sizes="64x64" href="<!--FAVICON-->">
 <script>
 // 적용은 윈도우에서만 된다 (cursor-playground:// 를 받는 것이 handler.ps1). 다른 OS 는 미리보기만 두고 적용 버튼을 끈다.
@@ -561,9 +561,282 @@ html,.pane.menu{scroll-padding-top:var(--head,0px);scroll-padding-bottom:calc(va
 }
 </style>
 
+<style id="cp-approved-private-layout-v1">
+:root:not([data-skin="terminal"]):not([data-skin="glass"]):not([data-theme="dark"]){
+  --ground:#f8f6f1;--surface:#fffefc;--ink:#282329;--muted:#655e69;
+  --line:#e7e0d9;--line-2:#dcd3dc;--accent:#4b2870;--accent-ink:#4b2870;
+  --on-accent:#fff;--nav:#fffdf8;--shadow:#44264e15;
+}
+html{scroll-padding-top:20px}
+html body{
+  height:auto!important;min-height:100vh;overflow:auto!important;
+  padding:0 0 110px!important;
+}
+#app.wrap{
+  display:grid!important;max-width:1340px!important;height:auto!important;
+  margin:auto;padding:0 clamp(16px,3.5vw,46px)!important;
+  grid-template-columns:242px minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;
+  gap:28px clamp(18px,3vw,38px)!important;align-items:start;
+}
+#app>.nav{
+  grid-column:1/-1;margin:0!important;padding:12px 0!important;
+  min-height:76px;border-bottom:1px solid var(--line);background:var(--nav);
+}
+#app .brand{color:var(--accent-ink);font-size:20px;font-weight:700}
+#app .brand img{
+  width:38px;height:38px;padding:6px;border-radius:12px;background:#ffd5a5;
+}
+#app .links{gap:0}
+#app .links a{padding-inline:9px}
+#app .topbtns{gap:6px}
+#app .look{gap:6px;margin-left:0}
+#app .skins{border-radius:12px}
+#app .skins button{padding-inline:10px;border-radius:9px}
+#app>.pane.menu{
+  display:block!important;position:sticky!important;top:20px;
+  min-width:0;min-height:0;max-height:calc(100dvh - 40px);
+  overflow:auto!important;padding:16px!important;margin:0!important;
+  border:1px solid var(--line);border-radius:18px;background:var(--surface);
+  scrollbar-gutter:auto;scrollbar-color:var(--line-2) transparent;
+}
+#app .cp-theme-picker .pickhead{position:static!important;background:none}
+#app .cp-theme-picker .section-head{
+  display:flex;flex-direction:column;align-items:stretch;gap:12px;
+}
+#app #pick-title{font-size:17px;letter-spacing:-.04em;margin:0}
+#app .cp-theme-picker .global{display:flex;flex-wrap:wrap;gap:5px}
+#app .cp-theme-picker .global button{
+  min-height:34px;padding:5px 8px;font-size:11px;border-radius:9px;
+}
+#app .cp-theme-picker .findbar{
+  display:flex;flex-wrap:wrap;gap:7px;margin:14px 0;
+}
+#app #find{
+  width:100%;min-width:0;flex-basis:100%;min-height:42px;
+  padding:9px 11px;border:1px solid var(--line);border-radius:10px;
+  background:var(--ground);color:var(--ink);font:inherit;font-size:13px;
+}
+#app .cp-theme-picker .findbar button{
+  min-height:36px;padding:5px 9px;border-radius:9px;font-size:12px;
+}
+#app #find-note{width:100%;font-size:12px}
+#app .cp-theme-picker .groups,
+#app .cp-theme-picker .group{display:block}
+#app .cp-theme-picker .group{margin-top:15px}
+#app .cp-theme-picker .group>h3,
+#app .cp-theme-picker .group>h4{
+  font-size:12px;color:var(--muted);margin:0 0 6px;
+}
+#app .cp-theme-picker .group>div,
+#app .cp-theme-picker .group>ul{
+  grid-template-columns:minmax(0,1fr)!important;gap:4px;
+}
+#app .cp-theme-picker [data-scheme-item]{
+  min-width:0;width:100%;margin-block:4px;border-radius:10px;
+}
+#app .cp-theme-picker [data-pick]{
+  min-width:0;min-height:43px;width:100%;border-radius:10px;
+  text-align:left;font-size:13px;
+}
+#app .cp-theme-picker [data-pick][aria-pressed="true"]{
+  background:color-mix(in srgb,var(--accent) 12%,var(--surface));
+  border-color:color-mix(in srgb,var(--accent) 40%,var(--line));
+  color:var(--accent-ink);
+}
+#app>.pane.view{
+  display:block!important;position:static!important;inset:auto!important;
+  transform:none!important;visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;width:auto!important;max-width:none!important;
+  height:auto!important;max-height:none!important;min-width:0;
+  overflow:visible!important;padding:0!important;margin:0!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+#app #studio>.st-head,#st-scrim,#st-open{display:none!important}
+#app #studio>.st-body{
+  display:flex!important;flex-direction:column;gap:22px;
+  padding:0!important;overflow:visible!important;max-height:none!important;
+}
+#app #studio .cp-intro{order:-4}
+#app #studio .cp-focus{order:-3}
+#app #studio .shapebar{order:-2}
+#app #studio .tune{order:-1}
+#app .cp-intro{
+  display:flex;align-items:end;justify-content:space-between;gap:12px;
+}
+#app .cp-eyebrow{
+  color:var(--accent-ink);font-size:12px;font-weight:700;margin:0 0 5px;
+}
+#app .cp-intro h1{
+  margin:0;font:700 clamp(28px,4.5vw,43px)/1.15 var(--display);
+  letter-spacing:-.06em;overflow-wrap:anywhere;
+}
+#app .cp-sub{margin:7px 0 0;color:var(--muted);font-size:14px}
+#app .cp-favorite{
+  flex:none;min-height:42px;padding:7px 12px;border-radius:11px;
+  border:1px solid var(--line-2);background:var(--surface);
+  color:var(--accent-ink);font:600 13px var(--body);cursor:pointer;
+}
+#app .cp-favorite[aria-pressed="true"]{
+  background:#fff0d9;border-color:#e8c59e;color:#7c421f;
+}
+#app .cp-focus{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,1.23fr);
+  min-height:214px;border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;background:var(--surface);box-shadow:0 10px 28px -24px #44264e66;
+}
+#app .cp-brief{padding:clamp(16px,3vw,30px);align-self:center}
+#app .cp-brief h2{
+  margin:0;font-size:clamp(20px,3vw,29px);line-height:1.25;letter-spacing:-.04em;
+}
+#app .cp-well{
+  display:grid;place-items:center;position:relative;isolation:isolate;
+  overflow:hidden;min-height:214px;
+  background:radial-gradient(ellipse at 51% 53%,#f9f2ff,#eedcfb 55%,#e4d2f6);
+}
+#app .cp-well::before{
+  content:"";position:absolute;inset:0;z-index:-2;opacity:.22;
+  background-image:radial-gradient(#8d57b5 1px,transparent 1px);
+  background-size:16px 16px;
+}
+#app .cp-well::after{
+  content:"";position:absolute;width:184px;aspect-ratio:1;
+  border:1px solid #ffffffb0;border-radius:50%;z-index:-1;
+  box-shadow:0 0 0 30px #ffffff25;
+}
+#app .cp-focus-art{
+  display:grid;place-items:center;width:160px;height:160px;
+  pointer-events:none;filter:drop-shadow(3px 8px 8px #50364d35);
+}
+#app .cp-preview-label{
+  position:absolute;bottom:10px;right:10px;padding:4px 8px;
+  border-radius:6px;background:#ffffffb0;color:#4a3059;font-size:11px;
+}
+:root[data-theme="dark"] #app .cp-well,
+:root[data-skin="terminal"] #app .cp-well{
+  background:radial-gradient(ellipse,#463b57,#2b2339 70%,#281f35);
+}
+#app #studio .shapebar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  margin:0;padding:14px 16px;border:1px solid var(--line);
+  border-radius:14px;background:var(--surface);
+}
+#app #studio .shapes{display:flex;flex-wrap:wrap;gap:5px}
+#app #studio .shapes button{border-radius:999px;min-height:36px}
+#app #studio .tune,
+#app #studio .play,
+#app #studio .setup,
+#app #studio .install,
+#app #studio .toolbox>section{
+  border:1px solid var(--line);border-radius:16px;
+  background:var(--surface);padding:16px;
+}
+#app #studio .tune .size-note{display:block!important}
+#app #studio .sizebar{flex-wrap:wrap}
+#app #studio .sizebar input[type="range"]{min-width:100px;max-width:100%}
+#app #studio button,#app #studio input{font-family:var(--body)}
+#app #studio .ghost,#app #studio .register,#app #studio .size{border-radius:10px}
+#app #studio .cells-head{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:12px;
+}
+#app #studio .cells-head h2{margin:0;font-size:20px;letter-spacing:-.04em}
+#app .cp-role-filter{
+  max-width:100%;min-height:38px;padding:6px 10px;border-radius:10px;
+  border:1px solid var(--line-2);background:var(--surface);color:var(--ink);
+  font:inherit;font-size:13px;
+}
+#app #studio .grid{
+  display:grid!important;grid-template-columns:repeat(auto-fill,minmax(154px,1fr))!important;
+  gap:8px!important;
+}
+#app #studio .card{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  min-width:0;gap:8px!important;padding:10px!important;
+  border-radius:12px;background:var(--surface);border:1px solid var(--line);
+}
+#app #studio .card[data-cp-focused="true"]{
+  border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 9%,var(--surface));
+}
+#app #studio .card[data-cp-filtered="true"]{display:none!important}
+#app #studio .card .stage{--px:1px;flex:none}
+#app #studio .card .meta{min-width:0;text-align:left!important}
+#app #studio .card .meta h3{
+  font-size:13px!important;margin:0!important;overflow-wrap:anywhere;
+}
+#app #studio .card .meta p:not(.coords){display:block!important;font-size:11px}
+#app #studio .card .meta .coords{font-size:11px}
+#app #studio .legend{display:block!important;font-size:12px}
+#app #studio .play{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;
+}
+#app #studio .play .row,#app #studio .play .note,
+#app #studio .rsz-zone{grid-column:1/-1}
+#app #studio .play .note{display:block!important}
+#app #studio .hero{padding:16px 0}
+#app #studio .hero h1{font-size:28px}
+#app #studio .hero .eyebrow{margin-bottom:10px}
+#app #studio .hero .lede{font-size:14px}
+#app #studio .toolbox{gap:16px}
+#app #studio .toolbox[hidden]{display:none!important}
+#app [hidden]{display:none!important}
+.urlbar{max-width:calc(100vw - 24px);border-radius:16px}
+@media(max-width:1050px){
+  #app.wrap{grid-template-columns:200px minmax(0,1fr)!important;gap:20px!important}
+  #app>.pane.menu{padding:12px!important}
+  #app .nav{gap:8px 12px}
+  #app .topbtns{width:100%}
+}
+@media(max-width:690px){
+  html body{padding-bottom:110px!important}
+  #app.wrap{display:flex!important;flex-direction:column;gap:16px!important}
+  #app>.nav{width:100%;min-height:59px}
+  #app .brand{font-size:17px}
+  #app .brand img{width:34px;height:34px}
+  #app .look{margin-left:auto}
+  #app .skins button{padding-inline:8px}
+  #app>.pane.menu{
+    position:static!important;width:100%;max-height:none;padding:12px!important;
+  }
+  #app .cp-theme-picker .section-head{gap:8px}
+  #app .cp-theme-picker .global{flex-wrap:wrap}
+  #app .cp-theme-picker .findbar{margin-block:10px}
+  #app .cp-theme-picker .groups{
+    max-height:240px;overflow:auto;padding-right:4px;
+  }
+  #app>.pane.view{width:100%!important}
+  #app #studio>.st-body{gap:16px}
+  #app .cp-intro{align-items:center}
+  #app .cp-favorite{font-size:12px;padding:7px 9px}
+  #app .cp-focus{
+    grid-template-columns:minmax(0,1fr) minmax(132px,1fr);
+    min-height:164px;border-radius:17px;
+  }
+  #app .cp-well{min-height:164px}
+  #app .cp-brief{padding:12px}
+  #app .cp-sub{font-size:12px}
+  #app .cp-focus-art{width:130px;height:130px}
+  #app #studio .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #app #studio .card{padding:7px!important;gap:6px!important}
+  #app #studio .card .meta h3{font-size:12px!important}
+  #app #studio .play{grid-template-columns:minmax(0,1fr)}
+  #app #studio .play>*{grid-column:1}
+  #app #studio .editor{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:820px){
+  #app.wrap{overflow-x:clip}
+  #app .setup .cmd{max-width:100%;min-width:0}
+  #app #setup-cmd{min-width:0;max-width:100%;overflow-x:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .cp-focus-art{filter:none}
+}
+</style>
+
 <div class="wrap c-arrow" id="app" data-scheme="<!--START_ID-->">
  <header class="nav">
-  <a class="brand c-hand" href="#app"><img src="<!--FAVICON-->" alt="" width="24" height="24">cursor-playground</a>
+  <a class="brand c-hand" href="#app"><img src="<!--FAVICON-->" alt="" width="24" height="24">마우스 커서 테마</a>
   <nav class="links" aria-label="바로 가기">
     <a class="c-hand" href="#pick-title">구성표</a>
     <a class="c-hand" href="#studio">스튜디오</a>
@@ -2338,5 +2611,279 @@ html,.pane.menu{scroll-padding-top:var(--head,0px);scroll-padding-bottom:calc(va
       say(added ? added + '개 들여옴.' : '새로 들어온 것 없음 (이미 있거나 이 페이지에 없는 구성표).');
     }).catch(function(){ say('읽지 못함 — 내보내기로 만든 .json 인지 볼 것.'); });
   });
+})();
+</script>
+
+<script id="cp-approved-private-layout-glue">
+(function () {
+  'use strict';
+
+  function start() {
+    var app = document.getElementById('app');
+    var menu = app && app.querySelector('.pane.menu');
+    var studio = document.getElementById('studio');
+    var body = studio && studio.querySelector('.st-body');
+    var title = document.getElementById('pick-title');
+    var picker = title && title.closest('section');
+    var cells = studio && studio.querySelector('.cells');
+    var shape = picker && picker.querySelector('.shapebar');
+    if (!app || !menu || !body || !picker || !cells || !shape) return;
+    if (app.hasAttribute('data-cp-layout-ready')) return;
+
+    app.setAttribute('data-cp-layout-ready', 'true');
+    picker.classList.add('cp-theme-picker');
+
+    /*
+     * Keep the native picker subtree, controls, and event listeners.
+     * Reuse the original menu and studio rather than copying generated content.
+     */
+    menu.insertBefore(picker, menu.firstChild);
+    Array.prototype.slice.call(menu.children).forEach(function (section) {
+      if (section !== picker) body.appendChild(section);
+    });
+
+    var intro = document.createElement('header');
+    intro.className = 'cp-intro';
+    intro.setAttribute('data-cp-owned', '');
+    intro.innerHTML =
+      '<div><p class="cp-eyebrow">마우스 커서 테마</p>' +
+      '<h1 id="cp-current-theme"></h1>' +
+      '<p class="cp-sub">실제 커서 역할을 비교하고 크기와 색조를 골라보세요.</p></div>' +
+      '<button type="button" class="cp-favorite c-hand" aria-pressed="false">' +
+      '☆ 즐겨찾기</button>';
+
+    var focus = document.createElement('section');
+    focus.className = 'cp-focus';
+    focus.setAttribute('data-cp-owned', '');
+    focus.setAttribute('aria-labelledby', 'cp-current-role');
+    focus.innerHTML =
+      '<div class="cp-brief"><p class="cp-eyebrow">선택한 커서</p>' +
+      '<h2 id="cp-current-role">일반 선택</h2>' +
+      '<p class="cp-sub">아래 실제 카드에서 역할을 골라보세요.</p></div>' +
+      '<div class="cp-well"><div class="cp-focus-art" aria-hidden="true"></div>' +
+      '<span class="cp-preview-label">확대 미리보기</span></div>';
+
+    body.insertBefore(shape, body.firstChild);
+    body.insertBefore(focus, shape);
+    body.insertBefore(intro, focus);
+
+    var heading = cells.querySelector('.cells-head');
+    var filter = document.createElement('select');
+    filter.className = 'cp-role-filter c-hand';
+    filter.setAttribute('data-cp-owned', '');
+    filter.setAttribute('aria-label', '실제 커서 역할 필터');
+    (heading || cells).appendChild(filter);
+
+    var nameNode = intro.querySelector('h1');
+    var favorite = intro.querySelector('button');
+    var roleNode = focus.querySelector('h2');
+    var art = focus.querySelector('.cp-focus-art');
+    var roleIndex = 0;
+    var filterIndex = -1;
+    var frame = 0;
+
+    function setAttribute(node, name, value) {
+      value = String(value);
+      if (node.getAttribute(name) !== value) node.setAttribute(name, value);
+    }
+
+    function visible(node) {
+      if (node.hidden || node.closest('[hidden]')) return false;
+      var css = getComputedStyle(node);
+      return css.display !== 'none' && css.visibility !== 'hidden';
+    }
+
+    function panel() {
+      var panels = studio.querySelectorAll('[data-panel]');
+      var scheme = app.getAttribute('data-scheme');
+      var fallback = null;
+      for (var i = 0; i < panels.length; i++) {
+        if (!visible(panels[i])) continue;
+        if (panels[i].getAttribute('data-panel') === scheme) return panels[i];
+        if (!fallback) fallback = panels[i];
+      }
+      return fallback;
+    }
+
+    function selectedPick() {
+      var picks = picker.querySelectorAll('[data-pick]');
+      var scheme = app.getAttribute('data-scheme');
+      for (var i = 0; i < picks.length; i++) {
+        if (picks[i].getAttribute('data-pick') === scheme) return picks[i];
+      }
+      return null;
+    }
+
+    function nativeStar() {
+      var stars = picker.querySelectorAll('[data-star]');
+      var scheme = app.getAttribute('data-scheme');
+      for (var i = 0; i < stars.length; i++) {
+        if (stars[i].getAttribute('data-star') === scheme) return stars[i];
+      }
+      return null;
+    }
+
+    function cardName(card, index) {
+      var node = card.querySelector('.meta h3, h3, h4');
+      return node && node.textContent.trim() ||
+        card.getAttribute('aria-label') || '역할 ' + (index + 1);
+    }
+
+    /*
+     * Capture the real rendered sprite. Computed CSS preserves the current
+     * production background, frame animation, size, hue, and asset URL.
+     * The presentation copy has no production IDs, data hooks, or .sprite hook.
+     */
+    function copySprite(sprite) {
+      var copy = sprite.cloneNode(true);
+      var originals = [sprite].concat(
+        Array.prototype.slice.call(sprite.querySelectorAll('*'))
+      );
+      var copies = [copy].concat(
+        Array.prototype.slice.call(copy.querySelectorAll('*'))
+      );
+      originals.forEach(function (original, index) {
+        var target = copies[index];
+        var computed = getComputedStyle(original);
+        target.removeAttribute('style');
+        for (var i = 0; i < computed.length; i++) {
+          var property = computed[i];
+          target.style.setProperty(property, computed.getPropertyValue(property));
+        }
+        Array.prototype.slice.call(target.attributes).forEach(function (attribute) {
+          if (/^(?:id|data-.*|on.*|tabindex|autofocus|name|for)$/i.test(attribute.name)) {
+            target.removeAttribute(attribute.name);
+          }
+        });
+        target.classList.remove('sprite');
+        target.style.setProperty('pointer-events', 'none', 'important');
+      });
+      copy.setAttribute('aria-hidden', 'true');
+      copy.style.setProperty('position', 'relative', 'important');
+      copy.style.setProperty('inset', 'auto', 'important');
+      copy.style.setProperty('margin', '0', 'important');
+      var bounds = sprite.getBoundingClientRect();
+      var dimension = Math.max(bounds.width, bounds.height);
+      if (dimension > 0) {
+        copy.style.setProperty('scale', String(Math.min(4, 112 / dimension)));
+      }
+      art.replaceChildren(copy);
+    }
+
+    function refresh() {
+      frame = 0;
+      var pick = selectedPick();
+      var item = pick && pick.closest('[data-scheme-item]');
+      var name = pick && pick.querySelector('.pick-name');
+      if (!name && item) name = item.querySelector('.pick-name');
+      var themeName = name && name.textContent.trim() ||
+        pick && pick.textContent.trim() || app.getAttribute('data-scheme') || '';
+      if (nameNode.textContent !== themeName) nameNode.textContent = themeName;
+
+      var star = nativeStar();
+      var starred = !!star && star.getAttribute('aria-pressed') === 'true';
+      favorite.disabled = !star;
+      setAttribute(favorite, 'aria-pressed', starred);
+      var favoriteText = starred ? '★ 즐겨찾기' : '☆ 즐겨찾기';
+      if (favorite.textContent !== favoriteText) favorite.textContent = favoriteText;
+
+      var current = panel();
+      var cards = current ?
+        Array.prototype.slice.call(current.querySelectorAll('.card')) : [];
+      if (roleIndex >= cards.length) roleIndex = 0;
+      if (filterIndex >= cards.length) filterIndex = -1;
+
+      var labels = cards.map(cardName);
+      var signature = JSON.stringify(labels);
+      if (filter.getAttribute('data-cp-options') !== signature) {
+        filter.replaceChildren();
+        var all = document.createElement('option');
+        all.value = '-1';
+        all.textContent = '전체 역할 · ' + cards.length + '개';
+        filter.appendChild(all);
+        labels.forEach(function (label, index) {
+          var option = document.createElement('option');
+          option.value = String(index);
+          option.textContent = label;
+          filter.appendChild(option);
+        });
+        filter.setAttribute('data-cp-options', signature);
+      }
+      filter.value = String(filterIndex);
+
+      cards.forEach(function (card, index) {
+        setAttribute(card, 'data-cp-filtered', filterIndex !== -1 && filterIndex !== index);
+        setAttribute(card, 'data-cp-focused', roleIndex === index);
+      });
+
+      var card = cards[roleIndex];
+      var label = card ? cardName(card, roleIndex) : '커서 미리보기';
+      if (roleNode.textContent !== label) roleNode.textContent = label;
+      var sprite = card && card.querySelector('.sprite');
+      if (sprite) copySprite(sprite);
+      else art.replaceChildren();
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(refresh);
+    }
+
+    favorite.addEventListener('click', function () {
+      var star = nativeStar();
+      if (star) star.click();
+      schedule();
+    });
+
+    filter.addEventListener('change', function () {
+      filterIndex = Number(filter.value);
+      if (filterIndex >= 0) roleIndex = filterIndex;
+      schedule();
+    });
+
+    cells.addEventListener('click', function (event) {
+      var card = event.target.closest('.card');
+      var current = panel();
+      if (!card || !current || !current.contains(card)) return;
+      var cards = Array.prototype.slice.call(current.querySelectorAll('.card'));
+      var index = cards.indexOf(card);
+      if (index >= 0) {
+        roleIndex = index;
+        schedule();
+      }
+    });
+
+    function owned(node) {
+      var element = node.nodeType === 1 ? node : node.parentElement;
+      return !!element && !!element.closest('[data-cp-owned]');
+    }
+
+    new MutationObserver(function (records) {
+      if (records.some(function (record) { return !owned(record.target); })) schedule();
+    }).observe(app, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: [
+        'data-scheme', 'hidden', 'aria-pressed', 'style', 'class'
+      ]
+    });
+
+    new MutationObserver(schedule).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-skin']
+    });
+
+    app.addEventListener('input', schedule);
+    app.addEventListener('change', schedule);
+    window.addEventListener('resize', schedule, {passive: true});
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+    refresh();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, {once: true});
+  } else {
+    start();
+  }
 })();
 </script>
