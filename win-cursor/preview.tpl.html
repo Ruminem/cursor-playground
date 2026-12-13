@@ -848,11 +848,45 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
 }
 #app>header.nav::after{height:100% !important}
 @media(max-width:690px){#app>.pane.menu{position:static;top:auto;max-height:none}}
+
+/* Browse quickly without leaving the current scroll position. */
+#app .cp-quick-theme{display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:12px;white-space:nowrap}
+#app .cp-quick-theme select{min-width:0;width:clamp(105px,13vw,164px);min-height:38px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;padding:5px 8px}
+#app .cp-quick-theme select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#app .cp-theme-picker .group>div.picker{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px}
+#app .cp-theme-picker [data-scheme-item]{margin-block:0}
+#app .cp-theme-picker .thumb{height:64px;min-height:0;aspect-ratio:auto}
+#app .cp-theme-picker .pick-body{padding:4px 16px 4px 5px}
+#app .cp-theme-picker .pick-name{min-height:32px;padding-right:0;font-size:12px;line-height:1.25;word-break:keep-all}
+#app .cp-theme-picker .pick-desc{display:none}
+#app .cp-theme-picker .star{top:4px;right:3px;width:23px;height:23px}
+#app #studio .cp-colors{display:grid;gap:3px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:5px}
+#app #studio .cp-colors .huebar{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:8px;margin:0}
+#app #studio .cp-colors .ctl-label{display:flex;gap:7px;justify-content:space-between;margin:0;white-space:nowrap}
+#app #studio .cp-colors .ctl-label output{font-size:10px}
+#app #studio .cp-colors input[type="range"]{min-width:0;width:100%;margin:0}
+#app #studio .cp-colors .ghost{font-size:12px;min-height:34px;padding:3px 8px;white-space:nowrap}
+#app #studio .grid{grid-template-columns:repeat(auto-fill,minmax(139px,1fr))!important}
+#app #studio .card{display:grid!important;grid-template-rows:auto 1fr;justify-items:stretch;align-items:start!important;gap:6px!important}
+#app #studio .card .stage{--px:3px;justify-self:center;border-radius:6px}
+#app #studio .card .meta{text-align:center!important}
+#app #studio .cells:not(.info) .card .meta p{display:none!important}
+#app #studio .card .dotbtn{z-index:1}
+@media(max-width:690px){
+ #app .cp-quick-theme{margin-left:auto}
+ #app .cp-quick-theme select{width:105px}
+ #app #studio .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app #studio .card .stage{--px:2.5px}
+ #app #studio .cp-colors .huebar{grid-template-columns:92px minmax(0,1fr) auto;gap:6px}
+ #app .cp-theme-picker .thumb{height:58px}
+}
+@media(max-width:350px){#app #studio .card .stage{--px:2px}}
 </style>
 
 <div class="wrap c-arrow" id="app" data-scheme="<!--START_ID-->">
  <header class="nav">
-  <a class="brand c-hand" href="#app"><img src="<!--FAVICON-->" alt="" width="24" height="24">마우스 커서 테마</a>
+  <a class="brand c-hand" href="#app">마우스 커서 테마</a>
+  <label class="cp-quick-theme" for="cp-quick-theme"><span>테마 선택</span><select id="cp-quick-theme" class="c-hand" aria-label="테마 선택" disabled></select></label>
   <nav class="links" aria-label="바로 가기">
     <a class="c-hand" href="#pick-title">구성표</a>
     <a class="c-hand" href="#studio">스튜디오</a>
@@ -1037,21 +1071,18 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
         <button type="button" class="size c-hand" data-size="128" aria-pressed="false" title="4배">128</button>
       </div>
       <button type="button" class="ghost c-hand" data-action="size">크기만 적용</button>
-      <span class="size-note">고르면 이 페이지 커서가 바로 그 크기가 됨. 아래 띠의 <b>적용</b> 은 크기까지 같이 적용함.</span>
     </div>
-    <div class="sizebar huebar">
+    <div class="cp-colors" role="group" aria-label="색조"><div class="sizebar huebar">
       <div class="ctl-label"><label for="hue">색조</label><output class="mono" id="hue-out" for="hue">원래 색</output></div>
       <input type="range" id="hue" class="c-hand" min="0" max="355" step="5" value="0">
       <button type="button" class="ghost c-hand" id="hue-reset">원래 색</button>
-      <span class="size-note" id="hue-note">색상환을 돌려 다른 색으로 입힘. 검정·흰색·회색은 그대로. 아래 띠의 <b>적용</b> 은 이 색으로 새 구성표를 만들어 적용함.</span>
     </div>
     <div class="sizebar huebar" id="tint-bar" hidden>
       <div class="ctl-label"><label for="tint">커서 색</label><output class="mono" id="tint-out" for="tint">원래 색</output></div>
       <input type="range" id="tint" class="c-hand" min="0" max="355" step="5" value="0">
       <button type="button" class="ghost c-hand" id="tint-reset">원래 색</button>
-      <span class="size-note">동물이 든 화살표만 이 색으로 칠함. 흰 화살표는 옅은 그 색, 검은 테는 짙은 그 색이 됨. 동물 색은 위 막대가 따로 돌림.</span>
     </div>
-    <div class="sizebar">
+    </div><div class="sizebar">
       <div class="ctl-label"><span>클릭 점</span><span class="mono" id="dot-out">0 / 17</span></div>
       <button type="button" class="switch c-hand" id="dot-all" aria-pressed="false" title="고른 구성표 17칸 전부의 클릭 지점에 파란 점을 찍어 적용함. 칸마다 따로는 카드 오른쪽 위 동그라미. 구성표마다 따로 기억"><i></i>핫스팟에 파란 점 찍기</button>
     </div>
@@ -1590,12 +1621,10 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
     tick();
   }
   // 구성표를 고를 때마다 막대 수와 이름을 그 구성표에 맞춘다
-  var hueLabel = document.querySelector('label[for="hue"]'), hueNote = document.getElementById('hue-note'), tintBar = document.getElementById('tint-bar');
+  var hueLabel = document.querySelector('label[for="hue"]'), tintBar = document.getElementById('tint-bar');
   function hueBars(sid){
     var k = HUE_KIND[sid] || 'cursor';
     hueLabel.textContent = k === 'cursor' ? '색조' : '동물 색조';
-    hueNote.innerHTML = (k === 'both' ? '동물 색을 색상환으로 돌림. 화살표는 아래 막대가 따로 칠함.' : k === 'char' ? '동물 색을 색상환으로 돌림.' : '색상환을 돌려 다른 색으로 입힘.') +
-      ' 검정·흰색·회색은 그대로. 아래 띠의 <b>적용</b> 은 이 색으로 새 구성표를 만들어 적용함.';
     tintBar.hidden = k !== 'both';
   }
   document.querySelectorAll('[data-size]').forEach(function(b){
@@ -1630,15 +1659,16 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   document.head.insertBefore(thumbFit, shapeThumbs);
   var fitRules = {};                                    // 모양·틀 높이 → 규칙. 모양 묶음은 한 번 받으면 안 바뀐다
   function fitThumbs(mine, pack){
-    var el = document.querySelector('.thumb');
+    var el = Array.prototype.find.call(document.querySelectorAll('.pick-wrap:not([hidden]) .thumb'), function (node) { return node.offsetWidth > 0; });
     if (!el) return;
-    var key = mine + ':' + Math.round(parseFloat(getComputedStyle(el).height));
+    var width = el.clientWidth, height = el.clientHeight;
+    var key = mine + ':' + width + 'x' + height;
     if (!fitRules[key]) {
       // 여백은 두지 않는다 — 2px 만 둬도 21칸 화살표(스티커·폭죽 등)가 3배(63px)에서 2배로, 31칸 용암이 1배로 떨어진다
       // 반올림한다 — 브라우저 확대·윈도우 배율에서는 64px 이 63.98px 로 재여, 판 높이를 꽉 채운 그림(토끼·너구리)이
       // 64/32 가 아니라 1.99 로 내림돼 1배가 되고 틀에 이웃 프레임이 같이 보였다(2026-10-04)
       // 가로는 틀 폭이 창을 따라 바뀌어(목록 카드 칸) 재지 않고 가운데 기준 calc 로 둔다. 틀은 그림 판(96px)보다 늘 넓다
-      var cs = getComputedStyle(el), W = Infinity, H = Math.round(parseFloat(cs.height));
+      var W = width, H = height;
       fitRules[key] = Object.keys(pack).map(function(sid){
         var pixel = (mine === SHAPES[0].id || CLASSIC_ONLY[sid]) && !HD[sid];
         var b = pack[sid].arrow[8], n = b[4], bw = b[2] - b[0] + 1, bh = b[3] - b[1] + 1;
@@ -1659,8 +1689,9 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
     thumbFit.textContent = fitRules[key];
   }
   // 폰 폭을 넘나들면 틀 높이(96·136px)가 바뀌어 배율·세로 자리를 다시 잰다
-  var fitMq = window.matchMedia && matchMedia('(max-width:560px)');
-  if (fitMq && fitMq.addEventListener) fitMq.addEventListener('change', function(){ fitThumbs(thumbShape, thumbData); });
+  var catalog = document.querySelector('.groups');
+  if (catalog && window.ResizeObserver) new ResizeObserver(function () { if (thumbData) fitThumbs(thumbShape, thumbData); }).observe(catalog);
+  else window.addEventListener('resize', function () { if (thumbData) fitThumbs(thumbShape, thumbData); });
   // 카드 밑의 파일 이름·크기·핫스팟은 페이지를 만들 때 박은 값이라, 모양을 바꾸면 같이 고친다
   function relabel(){
     var plain = shape === SHAPES[0].id;
@@ -2659,6 +2690,32 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
 
     app.setAttribute('data-cp-layout-ready', 'true');
     picker.classList.add('cp-theme-picker');
+    var quickTheme = document.getElementById('cp-quick-theme');
+    var pickItems = new Map();
+    if (quickTheme) {
+      picker.querySelectorAll('.group').forEach(function (group) {
+        var optgroup = document.createElement('optgroup');
+        var heading = group.querySelector('h3,h4');
+        optgroup.label = heading ? heading.textContent.trim() : '테마';
+        group.querySelectorAll('[data-pick]').forEach(function (button) {
+          var sid = button.getAttribute('data-pick'), label = button.querySelector('.pick-name');
+          if (!sid || !label || pickItems.has(sid)) return;
+          var option = document.createElement('option');
+          option.value = sid;
+          option.textContent = label.textContent.trim();
+          optgroup.appendChild(option);
+          pickItems.set(sid, button);
+        });
+        if (optgroup.children.length) quickTheme.appendChild(optgroup);
+      });
+      quickTheme.disabled = !pickItems.size;
+      quickTheme.addEventListener('change', function () {
+        var button = pickItems.get(quickTheme.value);
+        if (button) button.click();
+        schedule();
+      });
+    }
+
 
     /*
      * Keep the native picker subtree, controls, and event listeners.
@@ -2798,6 +2855,9 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
     }
 
     function refresh() {
+      var activeScheme = app.getAttribute('data-scheme');
+      if (quickTheme && pickItems.has(activeScheme) && quickTheme.value !== activeScheme) quickTheme.value = activeScheme;
+
       frame = 0;
       var pick = selectedPick();
       var item = pick && pick.closest('[data-scheme-item]');
