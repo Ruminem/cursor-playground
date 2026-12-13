@@ -642,11 +642,32 @@ def build_one(job: tuple[str, str, bool, bool]) -> tuple[int, tuple | None]:
     return count, (data if want_data else None)
 
 
+def final_motion(sid: str, rid: str, shape: str | None = None) -> Path | None:
+    """승인된 그림 결 원화의 네이티브 내보내기. 미리보기와 설치가 같은 파일에서 나온다."""
+    pic = hdpic.PICS.get(HD[sid])
+    if pic:
+        source = pic.dir / f"final-{shape or 'classic'}-{rid}.ani"
+        if source.is_file():
+            return source
+    return None
+
+
+def place_final_motion(sid: str, rid: str, out: Path, shape: str | None = None) -> bool:
+    source = final_motion(sid, rid, shape)
+    if source is None:
+        return False
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{rid}.ani").write_bytes(source.read_bytes())
+    return True
+
+
 def build_hd(job: tuple[str, str]) -> int:
     """고화질 구성표의 (구성표, 칸) 하나를 dist/<구성표>/<칸>.ani 로 굽는다 (워커에서). 쓴 커서 파일 수를 돌려준다.
     안 움직이는 칸도 한 장짜리 .ani 다 — 받는 쪽(handler.ps1·CI)이 구성표마다 확장자 하나로 읽는다(schemes.json 의 animated).
     크기마다 256 판에서 따로 줄이지 않고 큰 판에서 이어 줄인다(hd.sizes) — 바이트는 같고 장마다 0.25→0.19초"""
     sid, rid = job
+    if place_final_motion(sid, rid, HERE / "dist" / sid):
+        return 1
     style = HD[sid]
     n, rate = hdlib.frames(style, rid)
     curs = []
@@ -671,6 +692,8 @@ def build_hd_shape(job: tuple[str, str]) -> int:
     out.mkdir(parents=True, exist_ok=True)
     rids = hdmini.shaped_cells(style)
     for rid in rids:
+        if place_final_motion(sid, rid, out, shape):
+            continue
         n, rate = hdlib.frames(style, rid)
         curs = []
         for k in range(n):
@@ -731,6 +754,52 @@ def ani_frames(blob: bytes) -> list[dict[int, tuple[bytes, tuple[int, int]]]]:
     return frames
 
 
+def motion_rates(blob: bytes, count: int) -> list[int]:
+    default, rates, pos = 0, None, 12
+    while pos + 8 <= len(blob):
+        tag = blob[pos:pos + 4]
+        n = int.from_bytes(blob[pos + 4:pos + 8], "little")
+        body = blob[pos + 8:pos + 8 + n]
+        if tag == b"anih":
+            default = int.from_bytes(body[28:32], "little")
+        elif tag == b"rate":
+            rates = [int.from_bytes(body[i:i + 4], "little") for i in range(0, n, 4)]
+        pos += 8 + n + n % 2
+    rates = rates or [default] * count
+    assert len(rates) == count and all(t > 0 for t in rates)
+    return rates
+
+
+def flat_motion_png(png: bytes) -> bytes:
+    """네이티브 원본 PNG 필터를 해제해 strip이 쓰는 필터 0 PNG로 정규화."""
+    side, data = _scanlines(png)
+    span = side * 4
+    assert png[24:29] == bytes((8, 6, 0, 0, 0)) and len(data) == side * (span + 1)
+    if not any(data[::span + 1]):
+        return png
+    prior, rows = bytearray(span), []
+    for pos in range(0, len(data), span + 1):
+        mode, row = data[pos], bytearray(data[pos + 1:pos + span + 1])
+        assert 0 <= mode <= 4
+        if mode:
+            for i, value in enumerate(row):
+                a, b, c = (row[i - 4] if i >= 4 else 0), prior[i], (prior[i - 4] if i >= 4 else 0)
+                if mode == 1:
+                    delta = a
+                elif mode == 2:
+                    delta = b
+                elif mode == 3:
+                    delta = (a + b) // 2
+                else:
+                    p = a + b - c
+                    da, db, dc = abs(p - a), abs(p - b), abs(p - c)
+                    delta = a if da <= db and da <= dc else b if db <= dc else c
+                row[i] = (value + delta) & 255
+        rows.append(row)
+        prior = row
+    return hdlib.png(b"".join(rows), side, side)
+
+
 def hd_bit(sid: str, rid: str, shape: str | None = None) -> list:
     """고화질 구성표의 시안 데이터 칸 하나 — data_bit 과 같은 꼴. 다시 그리지 않고 build_hd 가 구운 dist 의 .ani 에서
     HD_PX 판을 HD_STEP 장마다 떠 온다. 핫스팟은 32칸 판 기준 소수(256 판 픽셀 / 8)라 페이지가 어느 크기로 줄여
@@ -738,14 +807,26 @@ def hd_bit(sid: str, rid: str, shape: str | None = None) -> list:
     shape 를 주면 그 모양 폴더에 구운 칸(build_hd_shape, 화살표 · 작은 화살표 칸)을, 없는 칸은 기본 모양 것을 뜬다"""
     own = shape is not None and (HERE / "dist" / shape / sid / f"{rid}.ani").exists()
     style = f"{HD[sid]}@{shape}" if own else HD[sid]
-    frames = ani_frames((HERE / "dist" / (f"{shape}/{sid}" if own else sid) / f"{rid}.ani").read_bytes())
-    uri, box = strip([f[HD_PX][0] for f in frames[::HD_STEP]], rid == "arrow")
-    hx, hy = (v if v % 1 else int(v) for v in (round(v * hdlib.U) / hdlib.U for v in hdpet.hot(style, rid)))
-    side, raw = _scanlines(frames[0][32][0])
+    exact = final_motion(sid, rid, shape if own else None) is not None
+    blob = (HERE / "dist" / (f"{shape}/{sid}" if own else sid) / f"{rid}.ani").read_bytes()
+    frames = ani_frames(blob)
+    shown = frames if exact else frames[::HD_STEP]
+    uri, box = strip([flat_motion_png(f[HD_PX][0]) if exact else f[HD_PX][0] for f in shown], rid == "arrow")
+    if exact:
+        ticks = motion_rates(blob, len(frames))
+        base_ms = ticks[0] * 1000 / 60
+        # 256 기반 공통 핫스팟을 각 네이티브 크기에 역산. 불일치 시 32칸의 실측값.
+        hx, hy = (next((p / 8 for p in range(256) if all(p * z // 256 == f[1][axis] for z, f in frames[0].items())),
+                       frames[0][32][1][axis]) for axis in (0, 1))
+    else:
+        hx, hy = (v if v % 1 else int(v) for v in (round(v * hdlib.U) / hdlib.U for v in hdpet.hot(style, rid)))
+        base_ms = hdlib.frames(style, rid)[1] * HD_STEP * 1000 // 60
+    side, raw = _scanlines(flat_motion_png(frames[0][32][0]) if exact else frames[0][32][0])
     ink = [(x, y) for y in range(side) for x in range(side) if raw[y * (side * 4 + 1) + 1 + x * 4 + 3] > 8]
     fallback = next(f for r, _, f in ROLES + EXTRA if r == rid)
-    return [uri, hx, hy, fallback, hdlib.frames(style, rid)[1] * HD_STEP * 1000 // 60,
-            max(x for x, _ in ink) + 1, max(y for _, y in ink) + 1, len(frames[::HD_STEP]), box]
+    result = [uri, hx, hy, fallback, base_ms,
+              max(x for x, _ in ink) + 1, max(y for _, y in ink) + 1, len(shown), box]
+    return result + [ticks] if exact else result
 
 
 def data_dir(shape_id: str) -> Path:
@@ -804,7 +885,10 @@ def hd_hi(sid: str, shape: str | None = None) -> dict[str, str]:
         src = HERE / "dist" / shape / sid / f"{rid}.ani" if shape else None
         if src is None or not src.exists():
             src = HERE / "dist" / sid / f"{rid}.ani"
-        got[rid] = strip([f[HD_HI][0] for f in ani_frames(src.read_bytes())[::HD_STEP]])[0]
+        exact = final_motion(sid, rid, shape if shape and src.parent.parent.name == shape else None) is not None
+        frames = ani_frames(src.read_bytes())
+        got[rid] = strip([flat_motion_png(f[HD_HI][0]) if exact else f[HD_HI][0]
+                          for f in (frames if exact else frames[::HD_STEP])])[0]
     return got
 
 
