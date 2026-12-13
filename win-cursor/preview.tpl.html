@@ -832,6 +832,22 @@ html body{
 @media(prefers-reduced-motion:reduce){
   #app .cp-focus-art{filter:none}
 }
+
+/* Full-width text above each theme preview. Reserve the favorite button only on the title row. */
+#app .cp-theme-picker .pick{flex-direction:column;align-items:stretch}
+#app .cp-theme-picker .pick-body{order:-1;padding:10px 12px;gap:4px}
+#app .cp-theme-picker .pick-name{min-height:29px;padding-right:36px;white-space:normal;overflow-wrap:anywhere}
+#app .cp-theme-picker .pick-desc{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+#app .cp-theme-picker .thumb{width:100%}
+
+/* sticky public preview header */
+#app>header.nav{position:sticky;top:0;align-self:start;z-index:10;background:var(--nav,var(--surface,var(--ground)))}
+html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
+@media(min-width:691px){
+  #app>.pane.menu{top:calc(var(--preview-nav-height,80px) + 20px);max-height:calc(100vh - var(--preview-nav-height,80px) - var(--bar,64px) - 40px);max-height:calc(100dvh - var(--preview-nav-height,80px) - var(--bar,64px) - 40px)}
+}
+#app>header.nav::after{height:100% !important}
+@media(max-width:690px){#app>.pane.menu{position:static;top:auto;max-height:none}}
 </style>
 
 <div class="wrap c-arrow" id="app" data-scheme="<!--START_ID-->">
@@ -2884,6 +2900,26 @@ html body{
     document.addEventListener('DOMContentLoaded', start, {once: true});
   } else {
     start();
+  }
+})();
+
+;(function(){
+  var nav=document.querySelector('div#app>header.nav');
+  if(!nav)return;
+  var studioLink=nav.querySelector('.links a[href="#studio"]');
+  if(studioLink)studioLink.addEventListener('click',function(){
+    var studio=document.getElementById('studio');
+    if(studio)studio.scrollIntoView({block:'start'});
+  });
+  function measure(){
+    document.documentElement.style.setProperty('--preview-nav-height',nav.getBoundingClientRect().height+'px');
+  }
+  measure();
+  if(window.ResizeObserver)new ResizeObserver(measure).observe(nav);
+  else{
+    window.addEventListener('resize',measure);
+    window.addEventListener('load',measure);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
   }
 })();
 </script>
