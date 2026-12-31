@@ -247,7 +247,7 @@ Every scheme fills all 17 slots. Six are drawn per theme; the other 11 are made 
 
 ## Shapes
 
-The **Cursor shape** tabs at the top of the preview page change the silhouette without touching the themes. Pick one and the same schemes are redrawn in that shape: each theme keeps its colours, pattern and animation, only the outline changes. Classic is the theme's own pixel art; the other ten are drawn with smooth, anti-aliased curves. Adding `?shape=round` to the page URL opens it that way.
+The **Cursor shape** tabs at the top of the preview page change the silhouette without touching the themes. Pick one and the same schemes are redrawn in that shape: each theme keeps its colours, pattern and animation, only the outline changes. Classic is the theme's own pixel art; the other five are drawn with smooth, anti-aliased curves. Adding `?shape=dart` to the page URL opens it that way.
 
 <!-- shapes:en -->
 | Id | Name | Look |
@@ -256,7 +256,6 @@ The **Cursor shape** tabs at the top of the preview page change the silhouette w
 | `cutout` | Sticker | A thick white band around the body and a soft shadow, like a die-cut sticker; reads on any background. |
 | `dart` | Arrowhead | A tail-less navigation arrow with a concave back. |
 | `chunky` | Chunky | A wider body and tail, easy to spot on big or high-resolution screens. |
-| `chubby` | Chubby | A round arrow puffed up like a balloon, tip included. |
 | `drop` | Droplet | A tail-less arrow that swells into a plump droplet. |
 | `pebble` | Pebble | A short-tailed arrow, round and flat like a pebble. |
 
@@ -596,7 +595,7 @@ python make_cur.py my-art.png out/mine.cur --hotspot 0,0   # PNG (transparent ba
 
 ### 모양
 
-시안 페이지 위쪽 **커서 모양** 탭은 테마를 건드리지 않고 실루엣만 바꿈. 고르면 같은 구성표들이 그 모양으로 다시 그려짐 — 색·무늬·움직임은 그대로고 외곽선만 달라짐. 기본은 테마가 그린 픽셀 그림이고, 나머지 열 가지는 경계가 매끈하게 그려짐. 주소에 `?shape=round` 를 붙이면 그 모양으로 열림.
+시안 페이지 위쪽 **커서 모양** 탭은 테마를 건드리지 않고 실루엣만 바꿈. 고르면 같은 구성표들이 그 모양으로 다시 그려짐 — 색·무늬·움직임은 그대로고 외곽선만 달라짐. 기본은 테마가 그린 픽셀 그림이고, 나머지 다섯 가지는 경계가 매끈하게 그려짐. 주소에 `?shape=dart` 를 붙이면 그 모양으로 열림.
 
 <!-- shapes:ko -->
 | 아이디 | 이름 | 생김새 |
@@ -605,7 +604,6 @@ python make_cur.py my-art.png out/mine.cur --hotspot 0,0   # PNG (transparent ba
 | `cutout` | 스티커 | 몸 바깥에 흰 띠를 굵게 두르고 옅은 그림자를 깖. 오려 낸 스티커처럼 어떤 배경에서도 뜸. |
 | `dart` | 화살촉 | 꼬리 없이 네 점, 뒷면을 오목하게 판 내비 화살표. |
 | `chunky` | 굵은 | 몸과 꼬리를 넓힌 화살표. 큰 화면이나 높은 해상도에서도 한눈에 찾음. |
-| `chubby` | 통통이 | 바람 넣은 풍선처럼 부푼 둥근 화살표. 끝도 둥긂. |
 | `drop` | 물방울 | 꼬리 없이 한쪽으로 통통하게 부푼 물방울 화살표. |
 | `pebble` | 조약돌 | 꼬리가 짧고 둥글넓적한 조약돌 화살표. |
 
@@ -648,7 +646,7 @@ cursors.bat -Status                     :: 현재 상태
 
 - 새 구성표: `art/<id>/` 에 17칸을 모두 그리고 `schemes.json` 에 한 줄 추가 → `python build.py` → 커밋. 웹 처리 스크립트는 다시 설치할 필요 없음
 - 젤리 베리 동작 확인 방법 — `win-cursor`에서 `python test_jellyberry.py`를 실행하면 `57 ANI, 187 combinations`가 표시됩니다. `python build.py`로 만든 미리보기에서 젤리 → 젤리 베리를 선택하면 각 역할의 24프레임이 1.2초마다 반복됩니다.
-- 모양 목록 확인 방법 — `python test_visible_shapes.py`의 기대 결과는 `7 visible, 4 legacy, 238 visible role combinations`입니다. 웹과 등록 메뉴에는 7개만 표시됩니다. 과거 모양 4개의 파일은 기존 주소를 위해 유지하며, 웹에서 예전 설정을 불러오면 기본 모양을 사용합니다.
+- 모양 목록 확인 방법 — `python test_visible_shapes.py`의 기대 결과는 `6 visible, 5 legacy, 204 visible role combinations`입니다. 웹과 등록 메뉴에는 6개만 표시됩니다. 과거 모양 5개의 파일은 기존 주소를 위해 유지하며, 웹에서 예전 설정을 불러오면 기본 모양을 사용합니다.
 - 글로시 캔디 동작 확인 방법 — `win-cursor`에서 `python test_glossycandy.py`를 실행하면 `57 ANI, 187 combinations`가 표시됩니다. `python build.py`로 만든 미리보기에서 글로시 캔디를 선택하면 17개 역할이 1초마다 반복됩니다. 비교 시안에서 재제작한 파일은 `pic/glossycandy/`에 있습니다.
 - 구성표는 레지스트리 `HKCU\Control Panel\Cursors\Schemes` 에 값 하나로 저장되고, 17칸 경로를 정해진 순서로 쉼표로 이은 형식임
 - .ps1 은 한글 때문에 UTF-8 BOM 으로 저장해야 함 (Windows PowerShell 5.1 은 BOM 없으면 ANSI 로 읽음). 반대로 cursors.bat 과 setup.ps1 은 영문만 씀 (cmd 와 `irm` 이 코드페이지를 잘못 고를 수 있음)
