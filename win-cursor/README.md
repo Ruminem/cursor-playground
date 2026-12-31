@@ -45,6 +45,12 @@ The list lives in one place, [schemes.json](schemes.json). The build, the local 
 Schemes with `"animated": true` are built as animated cursors (.ani). The tables below are filled in by `python build.py`.
 
 <!-- schemes:en -->
+**Jelly**
+
+| Folder | Name | Style |
+|---|---|---|
+| `hd.py jellyberry` | Jelly Berry | Bubbles rise and light flows through plump raspberry jelly. |
+
 **Effects · Animated**
 
 | Folder | Name | Style |
@@ -250,12 +256,8 @@ The **Cursor shape** tabs at the top of the preview page change the silhouette w
 | `cutout` | Sticker | A thick white band around the body and a soft shadow, like a die-cut sticker; reads on any background. |
 | `dart` | Arrowhead | A tail-less navigation arrow with a concave back. |
 | `chunky` | Chunky | A wider body and tail, easy to spot on big or high-resolution screens. |
-| `sprout` | Sprout | An arrow with one plump leaf sprouting from its edge. |
 | `chubby` | Chubby | A round arrow puffed up like a balloon, tip included. |
-| `hearttail` | Heart tail | An arrow whose tail ends in a little heart. |
 | `drop` | Droplet | A tail-less arrow that swells into a plump droplet. |
-| `bean` | Bean | A round arrow with an edge that bows out like a bean. |
-| `tail` | Fluffy tail | An arrow with a fluffy tail curling up at the end. |
 | `pebble` | Pebble | A short-tailed arrow, round and flat like a pebble. |
 
 <!-- /shapes:en -->
@@ -392,6 +394,12 @@ python make_cur.py my-art.png out/mine.cur --hotspot 0,0   # PNG (transparent ba
 `"animated": true` 인 구성표는 움직이는 커서(.ani)로 만들어짐. 아래 표는 `python build.py` 가 채움.
 
 <!-- schemes:ko -->
+**젤리**
+
+| 폴더 | 이름 | 스타일 |
+|---|---|---|
+| `hd.py jellyberry` | 젤리 베리 | 통통한 라즈베리 젤리 속에서 기포가 떠오르고 빛이 흐릅니다. |
+
 **이펙트 · 애니**
 
 | 폴더 | 이름 | 스타일 |
@@ -597,12 +605,8 @@ python make_cur.py my-art.png out/mine.cur --hotspot 0,0   # PNG (transparent ba
 | `cutout` | 스티커 | 몸 바깥에 흰 띠를 굵게 두르고 옅은 그림자를 깖. 오려 낸 스티커처럼 어떤 배경에서도 뜸. |
 | `dart` | 화살촉 | 꼬리 없이 네 점, 뒷면을 오목하게 판 내비 화살표. |
 | `chunky` | 굵은 | 몸과 꼬리를 넓힌 화살표. 큰 화면이나 높은 해상도에서도 한눈에 찾음. |
-| `sprout` | 새싹 | 빗변에 통통한 떡잎 하나가 돋은 화살표. |
 | `chubby` | 통통이 | 바람 넣은 풍선처럼 부푼 둥근 화살표. 끝도 둥긂. |
-| `hearttail` | 하트꼬리 | 꼬리 끝을 하트처럼 오목볼록하게 맺은 화살표. |
 | `drop` | 물방울 | 꼬리 없이 한쪽으로 통통하게 부푼 물방울 화살표. |
-| `bean` | 완두콩 | 빗변이 콩처럼 바깥으로 휜 둥근 화살표. |
-| `tail` | 살랑꼬리 | 꼬리 끝이 복슬하게 말려 올라간 화살표. |
 | `pebble` | 조약돌 | 꼬리가 짧고 둥글넓적한 조약돌 화살표. |
 
 <!-- /shapes:ko -->
@@ -615,7 +619,7 @@ python make_cur.py my-art.png out/mine.cur --hotspot 0,0   # PNG (transparent ba
 
 만들어진 커서는 `dist/<모양>/<구성표>/` 에 들어감(첫 모양은 `dist/<구성표>/` 그대로). 시안 페이지는 모양을 처음 고를 때 `data/<모양>.json` 을 받아 옴 — 그 안의 그림도 같은 이유로 크게 그려서, 미리보기가 픽셀을 늘린 흐릿한 그림이 되지 않음. 모양이 안 건드리는 여덟 칸은 기본 모양 파일과 바이트까지 같아서 다시 쓰지 않음 — 설치 스크립트와 처리 스크립트가 그 칸만 `dist/<구성표>/` 것으로 넘어감.
 
-그림 강아지 결의 일반 선택은 `pic/<결>/cells.json`의 `arrow_motion`에 둔 동물 프레임을 모든 화살표 모양에서 공유합니다. 동물 프레임과 화살표 실루엣은 분리되어 있고 프레임 속도·클릭점은 모양에 따라 바뀌지 않습니다. `arrow_layout`은 모양 유형에 따라 동물의 위치와 앞발 포즈를 조정합니다. 넓거나 장식이 있는 화살표는 얼굴을 가리지 않도록 기호 비율도 보정합니다. 나머지 16칸은 `role_assets`에서 역할별 포즈를 가져옵니다. 일반 선택·도움말·백그라운드 작업·위치 선택·사람 선택에는 선택한 11가지 화살표 모양이 적용되며, 그 외 12칸은 텍스트·크기 조절·링크 등 역할 고유 기호를 유지합니다. 사용 중과 백그라운드 작업은 기존 스피너와 강아지 모션을 함께 재생하고, 정밀 선택용 칸은 포즈를 고정합니다. 강아지와 기호를 분리해 클릭점은 움직이지 않습니다.
+그림 강아지 결의 일반 선택은 `pic/<결>/cells.json`의 `arrow_motion`에 둔 동물 프레임을 모든 화살표 모양에서 공유합니다. 동물 프레임과 화살표 실루엣은 분리되어 있고 프레임 속도·클릭점은 모양에 따라 바뀌지 않습니다. `arrow_layout`은 모양 유형에 따라 동물의 위치와 앞발 포즈를 조정합니다. 넓거나 장식이 있는 화살표는 얼굴을 가리지 않도록 기호 비율도 보정합니다. 나머지 16칸은 `role_assets`에서 역할별 포즈를 가져옵니다. 일반 선택·도움말·백그라운드 작업·위치 선택·사람 선택에는 선택한 7가지 화살표 모양이 적용되며, 그 외 12칸은 텍스트·크기 조절·링크 등 역할 고유 기호를 유지합니다. 사용 중과 백그라운드 작업은 기존 스피너와 강아지 모션을 함께 재생하고, 정밀 선택용 칸은 포즈를 고정합니다. 강아지와 기호를 분리해 클릭점은 움직이지 않습니다.
 
 Notion에서 이전 SA 번호로 강아지 PNG를 다시 받을 때 `gen/pic_pull.py`는 기존 시안 DB와 분리된 강아지 에셋 DB의 원본 색인을 모두 지원합니다. 자동으로 찾지 못하는 사본에서는 `NOTION_DOG_DB`로 대상 DB를 지정할 수 있습니다.
 
@@ -643,6 +647,8 @@ cursors.bat -Status                     :: 현재 상태
 ```
 
 - 새 구성표: `art/<id>/` 에 17칸을 모두 그리고 `schemes.json` 에 한 줄 추가 → `python build.py` → 커밋. 웹 처리 스크립트는 다시 설치할 필요 없음
+- 젤리 베리 동작 확인 방법 — `win-cursor`에서 `python test_jellyberry.py`를 실행하면 `57 ANI, 187 combinations`가 표시됩니다. `python build.py`로 만든 미리보기에서 젤리 → 젤리 베리를 선택하면 각 역할의 24프레임이 1.2초마다 반복됩니다.
+- 모양 목록 확인 방법 — `python test_visible_shapes.py`의 기대 결과는 `7 visible, 4 legacy, 238 visible role combinations`입니다. 웹과 등록 메뉴에는 7개만 표시됩니다. 과거 모양 4개의 파일은 기존 주소를 위해 유지하며, 웹에서 예전 설정을 불러오면 기본 모양을 사용합니다.
 - 글로시 캔디 동작 확인 방법 — `win-cursor`에서 `python test_glossycandy.py`를 실행하면 `57 ANI, 187 combinations`가 표시됩니다. `python build.py`로 만든 미리보기에서 글로시 캔디를 선택하면 17개 역할이 1초마다 반복됩니다. 비교 시안에서 재제작한 파일은 `pic/glossycandy/`에 있습니다.
 - 구성표는 레지스트리 `HKCU\Control Panel\Cursors\Schemes` 에 값 하나로 저장되고, 17칸 경로를 정해진 순서로 쉼표로 이은 형식임
 - .ps1 은 한글 때문에 UTF-8 BOM 으로 저장해야 함 (Windows PowerShell 5.1 은 BOM 없으면 ANSI 로 읽음). 반대로 cursors.bat 과 setup.ps1 은 영문만 씀 (cmd 와 `irm` 이 코드페이지를 잘못 고를 수 있음)

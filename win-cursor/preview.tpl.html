@@ -192,7 +192,7 @@ h2{font:700 clamp(22px,2.4vw,28px)/1.2 var(--display);letter-spacing:-.02em;marg
 .size:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .size-note{font-size:13px;color:var(--muted);flex:1 1 260px}
 .shapebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 16px}
-/* 모양이 열한 가지라 한 줄에 다 안 들어간다. 한 줄로 붙이지 않고 낱개 단추로 흘려 놓는다 */
+/* 화면이 좁으면 모양이 한 줄에 다 안 들어간다. 한 줄로 붙이지 않고 낱개 단추로 흘려 놓는다 */
 .shapes{display:flex;flex-wrap:wrap;gap:6px}
 .shape{display:flex;align-items:center;gap:8px;white-space:nowrap;font:600 14px/1 var(--body);color:var(--ink);
   background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
@@ -2572,6 +2572,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
 // 내 백업: 지금 고른 구성표·모양·색조·크기를 묶어 이 브라우저에 저장해 두고, 누르면 그 조합으로 다시 적용한다
 (function(){
   var MAX = 20;
+  var legacyShapes = /*LEGACY_SHAPES*/;
   var box = document.getElementById('baks'), note = document.getElementById('bak-note'), file = document.getElementById('bak-file');
   var noteHtml = note.innerHTML;
   var SIZES = [].slice.call(document.querySelectorAll('[data-size]')).map(function(b){ return parseInt(b.getAttribute('data-size'), 10); });
@@ -2584,7 +2585,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   function ok(b){
     return !!b && typeof b === 'object'
       && /^[a-z]{1,20}$/.test(b.id) && !!document.querySelector('[data-scheme-item="' + b.id + '"]')
-      && window.cpShapes().some(function(s){ return s.id === b.shape; })
+      && (legacyShapes.indexOf(b.shape) !== -1 || window.cpShapes().some(function(s){ return s.id === b.shape; }))
       && typeof b.hue === 'number' && b.hue >= 0 && b.hue < 360 && b.hue % 5 === 0
       && (b.tint === undefined || typeof b.tint === 'number' && b.tint >= 0 && b.tint < 360 && b.tint % 5 === 0)
       && SIZES.indexOf(b.size) >= 0;
@@ -2599,7 +2600,8 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   }
   function label(b){
     var parts = [document.querySelector('[data-scheme-item="' + b.id + '"] .pick-name').textContent];
-    var shapes = window.cpShapes(), sh = shapes.filter(function(s){ return s.id === b.shape; })[0];
+    // Keep the saved ID for export. useShape also falls back to Classic.
+    var shapes = window.cpShapes(), sh = shapes.filter(function(s){ return s.id === b.shape; })[0] || shapes[0];
     if (sh.id !== shapes[0].id) parts.push(sh.name);
     var hs = window.cpHueSay(b.tint ? b.hue + '.' + b.tint : b.hue);
     if (hs) parts.push(hs.replace('색조 ', ''));

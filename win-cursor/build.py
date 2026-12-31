@@ -457,6 +457,11 @@ def tab_pic(shape: str | None) -> bytes:
     return smoothlib.page(shape, "arrow", frames, None, None, at)[0][0]
 
 
+def visible_shapes():
+    """Keep legacy files addressable without offering them as new choices."""
+    return [s for s in SHAPES if not s.get("legacy")]
+
+
 def build() -> str:
     css: dict[str, list[str]] = {}
     panels: list[str] = []
@@ -515,7 +520,7 @@ def build() -> str:
     # 모양 탭. 단추에 붙는 그림은 탭 아이콘 화살표(favicon.txt)를 그 모양으로 그린 것 — 첫 구성표의 화살표를 쓰던 때는
     # 첫 구성표가 art 없는 고화질이 되자(2026-10-11) 여기서 넘어졌다
     tabs = []
-    for i, shp in enumerate(SHAPES):
+    for i, shp in enumerate(visible_shapes()):
         pic = uri_of(tab_pic(shape_of(shp["id"])))
         tabs.append(f'<button type="button" class="shape c-hand{" smooth" if i else ""}" role="tab" data-shape="{shp["id"]}"'
                     f' aria-selected="{"true" if i == 0 else "false"}"><i style="background-image:url({pic})"></i>{shp["name"]}</button>')
@@ -539,7 +544,8 @@ def build() -> str:
                                             sort_keys=True, separators=(",", ":")))
         .replace("/*KEEP*/", json.dumps(sorted(KEEP)))
         .replace("<!--SHAPES-->", "".join(tabs))
-        .replace("/*SHAPE_LIST*/", json.dumps([{k: s[k] for k in ("id", "name", "desc")} for s in SHAPES], ensure_ascii=False, separators=(",", ":")))
+        .replace("/*LEGACY_SHAPES*/", json.dumps([s["id"] for s in SHAPES if s.get("legacy")]))
+        .replace("/*SHAPE_LIST*/", json.dumps([{k: s[k] for k in ("id", "name", "desc")} for s in visible_shapes()], ensure_ascii=False, separators=(",", ":")))
         .replace("/*CURSOR_CSS*/", "\n".join(css[START]))
         .replace("/*CURSOR_DATA*/", json.dumps(data, separators=(",", ":")))
         .replace("<!--FAVICON-->", favicon())
@@ -982,7 +988,7 @@ def update_readme() -> None:
         text = before + start + "\n".join(rows) + "\n\n" + end + after
 
         rows = ["", shead, "|---|---|---|"]
-        for i, s in enumerate(SHAPES):
+        for i, s in enumerate(visible_shapes()):
             where = "art/" if i == 0 else s["id"]
             rows.append(f"| `{where}` | {s[name]} | {s[desc]} |")
         start, end = f"<!-- shapes:{lang} -->", f"<!-- /shapes:{lang} -->"

@@ -18,11 +18,13 @@ $schemes = [ordered]@{}
 Get-Content (Join-Path $PSScriptRoot 'schemes.json') -Raw -Encoding UTF8 | ConvertFrom-Json | ForEach-Object { $_ } | ForEach-Object { $schemes[$_.id] = $_.name }
 # 커서 모양. 첫 번째가 기본이고, 다른 모양은 미리 만들어 둔 dist\<모양>\<구성표>\ 의 커서를 그대로 쓴다
 $shapes = [ordered]@{}
-Get-Content (Join-Path $PSScriptRoot 'shapes.json') -Raw -Encoding UTF8 | ConvertFrom-Json | ForEach-Object { $_ } | ForEach-Object { $shapes[$_.id] = $_.name }
+$shapeRows = Get-Content (Join-Path $PSScriptRoot 'shapes.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$shapeRows | ForEach-Object { $shapes[$_.id] = $_.name }
+$visibleIds = @($shapeRows | Where-Object { -not $_.legacy } | ForEach-Object { $_.id })
 $plain = @($shapes.Keys)[0]
 $shapeId = $plain
 if ($Shape) {
-    if (-not $shapes.Contains($Shape)) { throw "없는 모양: $Shape (가능: $($shapes.Keys -join ', '))" }
+    if (-not $shapes.Contains($Shape)) { throw "없는 모양: $Shape (가능: $($visibleIds -join ', '))" }
     $shapeId = $Shape
 }
 $root = Join-Path $env:LOCALAPPDATA 'cursor-playground'
@@ -146,7 +148,7 @@ function Read-Ids($verb) {
 
 # 모양을 고르면 그다음 등록·제거·상태가 모두 그 모양을 가리킨다
 function Read-Shape {
-    $ids = @($shapes.Keys)
+    $ids = $visibleIds
     Write-Host ''
     for ($i = 0; $i -lt $ids.Count; $i++) { Write-Host "  $($i + 1)) $($shapes[$ids[$i]])" }
     $answer = Read-Host '  모양 번호 (취소는 그냥 엔터)'

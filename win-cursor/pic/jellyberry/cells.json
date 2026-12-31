@@ -1,0 +1,210 @@
+{
+ "frames": 24,
+ "rate": 3,
+ "cells": {
+  "arrow": {
+   "el": "arrow",
+   "at": [
+    48,
+    32
+   ],
+   "hot": [
+    48,
+    32
+   ],
+   "move": "shine"
+  },
+  "ibeam": {
+   "el": null,
+   "at": [
+    128,
+    128
+   ],
+   "hot": [
+    128,
+    128
+   ],
+   "move": "shine"
+  },
+  "wait": {
+   "el": null,
+   "at": [
+    128,
+    128
+   ],
+   "hot": [
+    128,
+    128
+   ],
+   "move": "shine"
+  },
+  "no": {
+   "el": null,
+   "at": [
+    128,
+    128
+   ],
+   "hot": [
+    128,
+    128
+   ],
+   "move": "shine"
+  },
+  "move": {
+   "el": null,
+   "at": [
+    128,
+    128
+   ],
+   "hot": [
+    128,
+    128
+   ],
+   "move": "shine"
+  },
+  "hand": {
+   "el": null,
+   "at": [
+    98,
+    27
+   ],
+   "hot": [
+    98,
+    27
+   ],
+   "move": "shine"
+  },
+  "help": {
+   "el": "help",
+   "at": [
+    28,
+    24
+   ],
+   "hot": [
+    28,
+    24
+   ],
+   "move": "shine"
+  },
+  "busy": {
+   "el": "busy",
+   "at": [
+    28,
+    24
+   ],
+   "hot": [
+    28,
+    24
+   ],
+   "move": "shine"
+  },
+  "cross": {
+   "el": null,
+   "at": [
+    128,
+    128
+   ],
+   "hot": [
+    128,
+    128
+   ],
+   "move": "shine"
+  },
+  "pen": {
+   "el": null,
+   "at": [
+    28,
+    222
+   ],
+   "hot": [
+    28,
+    222
+   ],
+   "move": "shine"
+  },
+  "ns": {
+   "el": null,
+   "at": [
+    128,
+    128
+   ],
+   "hot": [
+    128,
+    128
+   ],
+   "move": "shine"
+  },
+  "we": {
+   "el": null,
+   "at": [
+    128,
+    128
+   ],
+   "hot": [
+    128,
+    128
+   ],
+   "move": "shine"
+  },
+  "nwse": {
+   "el": null,
+   "at": [
+    128,
+    128
+   ],
+   "hot": [
+    128,
+    128
+   ],
+   "move": "shine"
+  },
+  "nesw": {
+   "el": null,
+   "at": [
+    128,
+    128
+   ],
+   "hot": [
+    128,
+    128
+   ],
+   "move": "shine"
+  },
+  "up": {
+   "el": null,
+   "at": [
+    128,
+    27
+   ],
+   "hot": [
+    128,
+    27
+   ],
+   "move": "shine"
+  },
+  "pin": {
+   "el": null,
+   "at": [
+    128,
+    222
+   ],
+   "hot": [
+    128,
+    222
+   ],
+   "move": "shine"
+  },
+  "person": {
+   "el": "person",
+   "at": [
+    28,
+    24
+   ],
+   "hot": [
+    28,
+    24
+   ],
+   "move": "shine"
+  }
+ }
+}
