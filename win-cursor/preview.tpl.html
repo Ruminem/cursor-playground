@@ -1157,17 +1157,28 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   // 폰 회선에서 그것을 다 받고 풀 때까지 첫 화면이 안 떴다. 목록 썸네일(화살표)은 뜬 뒤 받는다(baseThumbs)
   var SHAPES = /*SHAPE_LIST*/;
   var packs = {}, shape = SHAPES[0].id, shapeRequest = 0;
+  var menus = /*SHAPE_MENUS*/, menuSid, shapeById = Object.create(null);
+  SHAPES.forEach(function(s){ shapeById[s.id] = s; });
   function choices(sid){
-    return SHAPES.filter(function(s){ return !s.schemes || s.schemes.indexOf(sid) >= 0; });
+    if (!Object.prototype.hasOwnProperty.call(menus, sid)) return [SHAPES[0]];
+    return menus[sid].map(function(key){ return shapeById[key]; });
   }
   function available(id, sid){
     return choices(sid).filter(function(s){ return s.id === id; })[0] || SHAPES[0];
   }
   window.cpShapeFor = function(sid){ return available(shape, sid).id; };
   window.cpShapeMenu = function(sid){
+    // 이전 테마의 느린 응답이 선택을 되돌리거나 백업 적용을 보내지 않도록 한다.
+    if (menuSid !== sid) { ++shapeRequest; menuSid = sid; }
+    var buttons = Object.create(null);
     document.querySelectorAll('[data-shape]').forEach(function(b){
-      var id = b.getAttribute('data-shape');
-      b.hidden = available(id, sid).id !== id;
+      buttons[b.getAttribute('data-shape')] = b;
+      b.hidden = true;
+    });
+    choices(sid).forEach(function(s){
+      var b = buttons[s.id];
+      b.hidden = false;
+      b.parentNode.appendChild(b);
     });
     if (available(shape, sid).id !== shape) useShape(SHAPES[0].id);
     noteShape(sid);
@@ -1656,7 +1667,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   document.head.appendChild(shapeThumbs);
   function paintThumbs(mine, pack){
     if (mine === SHAPES[0].id) { shapeThumbs.textContent = ''; return; }
-    var ids = Object.keys(pack);
+    var ids = Object.keys(pack).filter(function(sid){ return available(mine, sid).id === mine; });
     Promise.all(ids.map(function(sid){ return blobOf(pack[sid].arrow[0]); })).then(function(images){
       if (shape !== mine) return;
       shapeThumbs.textContent = ids.map(function(sid, i){
@@ -1686,7 +1697,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
       // 가로는 틀 폭이 창을 따라 바뀌어(목록 카드 칸) 재지 않고 가운데 기준 calc 로 둔다. 틀은 그림 판(96px)보다 늘 넓다
       var W = width, H = height;
       fitRules[key] = Object.keys(pack).map(function(sid){
-        var pixel = (mine === SHAPES[0].id || CLASSIC_ONLY[sid]) && !HD[sid];
+        var pixel = available(mine, sid).id === SHAPES[0].id && !HD[sid];
         var b = pack[sid].arrow[8], n = b[4], bw = b[2] - b[0] + 1, bh = b[3] - b[1] + 1;
         var s = Math.min(96 / n, W / bw, H / bh);   // 원래 배율은 판을 96px 로
         if (pixel && s >= 1) s = Math.floor(s);
@@ -1735,12 +1746,15 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   }
   // 목록 썸네일을 이 모양으로 바꾼다. 그 모양의 화살표 그림이 다 있을 때만 부른다
   function showThumbs(id, pack){
-    thumbData = pack.data; thumbShape = id;
+    thumbData = {}; thumbShape = id;
+    Object.keys(base.data).forEach(function(sid){
+      thumbData[sid] = available(id, sid).id === id ? pack.data[sid] : base.data[sid];
+    });
     MOVING = Object.keys(thumbData).filter(function(sid){ return thumbData[sid].arrow[7] > 1; });
     restore(thumbs); paintThumbs(id, thumbData); fitThumbs(id, thumbData);
   }
   function need(sid){
-    var mine = CLASSIC_ONLY[sid] ? SHAPES[0].id : shape, pack = packs[mine];
+    var mine = window.cpShapeFor(sid), pack = packs[mine];
     if (!pack.full || pack.full[sid] || pack.asking[sid]) return;
     pack.asking[sid] = true;
     getJSON('data/' + mine + '/' + sid + (HD[sid] ? '.hd' : '') + '.json').then(function(one){
@@ -1815,7 +1829,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   baseThumbs().catch(function(){});
   function noteShape(sid){
     var pick = SHAPES.filter(function(s){ return s.id === shape; })[0];
-    shapeNote.textContent = pick.desc + (pick.schemes ? ' · Windows에서 기본 모양이 나오면 연결을 다시 설정하세요.' : '') + (CLASSIC_ONLY[sid] && shape !== SHAPES[0].id ? ' — 이 구성표는 기본 모양만 있어 기본 그림 그대로 보이고 적용됨' : '');
+    shapeNote.textContent = pick.desc + (pick.schemes ? ' · Windows에서 기본 모양이 나오면 연결을 다시 설정하세요.' : '');
   }
   document.querySelectorAll('[data-pick]').forEach(function(b){
     b.addEventListener('click', function(){ noteShape(b.getAttribute('data-pick')); });

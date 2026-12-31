@@ -10,9 +10,22 @@ def check():
     assert legacy == {"chubby", "sprout", "hearttail", "bean", "tail"}
     extra = {"sodaframe", "limedash", "bluepin"}
     assert set(build.SCOPED) == extra
+    selected = {
+        "jellyberry": ["classic", "limedash", "sodaframe", "bluepin"],
+        "rainbowflow": ["classic", "chunky", "cutout"],
+        "cheesecatanim": ["classic", "dart", "pebble"],
+        "shibapic": ["classic", "cutout", "drop"],
+        "trexanim": ["classic", "dart", "chunky"],
+        "puddinganim": ["classic", "pebble", "drop"],
+    }
     for s in build.SCHEMES:
-        offered = {x["id"] for x in build.visible_shapes(s["id"])}
-        assert offered == set(public) | (extra if s["id"] == "jellyberry" else set())
+        sid = s["id"]
+        offered = [x["id"] for x in build.visible_shapes(sid)]
+        expected = selected.get(sid, ["classic"] if sid in build.CLASSIC_ONLY else public)
+        assert offered == expected, (sid, offered, expected)
+        for key in public + sorted(legacy):
+            assert (sid in build.drawn(key)) == (key == "classic" or sid not in build.CLASSIC_ONLY)
+        assert all(sid in build.drawn(key) for key in offered)
     for key in extra:
         assert build.drawn(key) == ["jellyberry"]
         assert build.hdmini.shaped_cells("jellyberry@" + key) == ["arrow", "busy", "help", "person"]
@@ -23,7 +36,7 @@ def check():
             for role, _, _ in build.ROLES + build.EXTRA:
                 own = build.final_motion(sid, role, build.shape_of(key))
                 assert own or build.final_motion(sid, role)
-    print("6 visible, 5 legacy, 255 visible role combinations")
+    print(f"{len(build.SCHEMES)} menus, {len(selected)} curated, {len(legacy)} legacy")
 
 
 if __name__ == "__main__":

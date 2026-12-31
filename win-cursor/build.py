@@ -481,10 +481,31 @@ def tab_pic(shape: str | None) -> bytes:
     return smoothlib.page(shape, "arrow", frames, None, None, at)[0][0]
 
 
+# 메뉴 순서만 정한다. drawn() 및 dist/data 에는 호환용 모양도 계속 내보낸다.
+MENU_ORDER = {
+    "jellyberry": ("classic", "limedash", "sodaframe", "bluepin"),
+    "rainbowflow": ("classic", "chunky", "cutout"),
+    "cheesecatanim": ("classic", "dart", "pebble"),
+    "shibapic": ("classic", "cutout", "drop"),
+    "trexanim": ("classic", "dart", "chunky"),
+    "puddinganim": ("classic", "pebble", "drop"),
+}
+
+
 def visible_shapes(sid=None):
-    """Keep legacy files addressable without offering them as new choices."""
-    return [s for s in SHAPES if not s.get("legacy") and
-            (s["id"] not in SCOPED or sid in SCOPED[s["id"]] or sid == "*")]
+    """None은 공통 목록, *은 탭 전체, 테마 ID는 화면에 보일 순서."""
+    options = {s["id"]: s for s in SHAPES if not s.get("legacy") and
+               (s["id"] not in SCOPED or sid in SCOPED[s["id"]] or sid == "*")}
+    if sid in CLASSIC_ONLY:
+        return [options["classic"]]
+    order = MENU_ORDER.get(sid, tuple(options))
+    if order[:1] != ("classic",) or len(order) != len(set(order)) or set(order) - options.keys():
+        raise ValueError((sid, order))
+    return [options[key] for key in order]
+
+
+def shape_menus():
+    return {s["id"]: [item["id"] for item in visible_shapes(s["id"])] for s in SCHEMES}
 
 
 def shape_options():
@@ -557,7 +578,7 @@ def build() -> str:
             pic = uri_of(ani_frames(src.read_bytes())[0][32][0])
         else:
             pic = uri_of(tab_pic(shape_of(key)))
-        hidden = " hidden" if key in SCOPED else ""
+        hidden = "" if shp in visible_shapes(START) else " hidden"
         tabs.append(f'<button{hidden} type="button" class="shape c-hand{" smooth" if i else ""}" role="tab" data-shape="{shp["id"]}"'
                     f' aria-selected="{"true" if i == 0 else "false"}"><i style="background-image:url({pic})"></i>{shp["name"]}</button>')
 
@@ -581,6 +602,7 @@ def build() -> str:
         .replace("/*KEEP*/", json.dumps(sorted(KEEP)))
         .replace("<!--SHAPES-->", "".join(tabs))
         .replace("/*LEGACY_SHAPES*/", json.dumps([s["id"] for s in SHAPES if s.get("legacy")]))
+        .replace("/*SHAPE_MENUS*/", json.dumps(shape_menus(), separators=(",", ":")))
         .replace("/*SHAPE_LIST*/", json.dumps(shape_options(), ensure_ascii=False, separators=(",", ":")))
         .replace("/*CURSOR_CSS*/", "\n".join(css[START]))
         .replace("/*CURSOR_DATA*/", json.dumps(data, separators=(",", ":")))
