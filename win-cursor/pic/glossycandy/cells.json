@@ -1,0 +1,210 @@
+{
+  "frames": 32,
+  "rate": 2,
+  "cells": {
+    "arrow": {
+      "el": "arrow",
+      "at": [
+        56,
+        48
+      ],
+      "hot": [
+        56,
+        48
+      ],
+      "move": "shine"
+    },
+    "ibeam": {
+      "el": null,
+      "at": [
+        128,
+        128
+      ],
+      "hot": [
+        128,
+        128
+      ],
+      "move": "shine"
+    },
+    "wait": {
+      "el": null,
+      "at": [
+        128,
+        128
+      ],
+      "hot": [
+        128,
+        128
+      ],
+      "move": "shine"
+    },
+    "no": {
+      "el": null,
+      "at": [
+        128,
+        128
+      ],
+      "hot": [
+        128,
+        128
+      ],
+      "move": "shine"
+    },
+    "move": {
+      "el": null,
+      "at": [
+        128,
+        128
+      ],
+      "hot": [
+        128,
+        128
+      ],
+      "move": "shine"
+    },
+    "hand": {
+      "el": null,
+      "at": [
+        104,
+        48
+      ],
+      "hot": [
+        104,
+        48
+      ],
+      "move": "shine"
+    },
+    "help": {
+      "el": "help",
+      "at": [
+        56,
+        72
+      ],
+      "hot": [
+        56,
+        72
+      ],
+      "move": "shine"
+    },
+    "busy": {
+      "el": "busy",
+      "at": [
+        56,
+        68
+      ],
+      "hot": [
+        56,
+        68
+      ],
+      "move": "shine"
+    },
+    "cross": {
+      "el": null,
+      "at": [
+        128,
+        128
+      ],
+      "hot": [
+        128,
+        128
+      ],
+      "move": "shine"
+    },
+    "pen": {
+      "el": null,
+      "at": [
+        60,
+        196
+      ],
+      "hot": [
+        60,
+        196
+      ],
+      "move": "shine"
+    },
+    "ns": {
+      "el": null,
+      "at": [
+        132,
+        128
+      ],
+      "hot": [
+        132,
+        128
+      ],
+      "move": "shine"
+    },
+    "we": {
+      "el": null,
+      "at": [
+        128,
+        128
+      ],
+      "hot": [
+        128,
+        128
+      ],
+      "move": "shine"
+    },
+    "nwse": {
+      "el": null,
+      "at": [
+        128,
+        128
+      ],
+      "hot": [
+        128,
+        128
+      ],
+      "move": "shine"
+    },
+    "nesw": {
+      "el": null,
+      "at": [
+        128,
+        128
+      ],
+      "hot": [
+        128,
+        128
+      ],
+      "move": "shine"
+    },
+    "up": {
+      "el": null,
+      "at": [
+        128,
+        40
+      ],
+      "hot": [
+        128,
+        40
+      ],
+      "move": "shine"
+    },
+    "pin": {
+      "el": null,
+      "at": [
+        128,
+        212
+      ],
+      "hot": [
+        128,
+        212
+      ],
+      "move": "shine"
+    },
+    "person": {
+      "el": "person",
+      "at": [
+        56,
+        72
+      ],
+      "hot": [
+        56,
+        72
+      ],
+      "move": "shine"
+    }
+  }
+}

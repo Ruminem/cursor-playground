@@ -69,6 +69,7 @@ Schemes with `"animated": true` are built as animated cursors (.ani). The tables
 | `hd.py chameleon` | Chameleon | A finely scaled body slowly shifts through the colour wheel, starting from the tip. |
 | `hd.py ripple` | Ripple | A drop falls into the middle of a clear aqua cursor and a ring of light spreads out, rocking the rim as it fades. |
 | `hd.py marquee` | Marquee | Round bulbs line the edge of a plum sign and light up one after another as they chase around. |
+| `hd.py glossycandy` | Glossy Candy | Light glides over translucent pink candy. All 17 cursors were remade from the original preview. |
 
 **Sea life · Animated**
 
@@ -415,6 +416,7 @@ python make_cur.py my-art.png out/mine.cur --hotspot 0,0   # PNG (transparent ba
 | `hd.py chameleon` | 카멜레온 | 잔 비늘이 돋은 몸빛이 끝에서부터 색상환을 따라 천천히 물들어 감. |
 | `hd.py ripple` | 파문 | 맑은 물빛 커서 한가운데 물방울이 톡 떨어지면 빛 고리가 둥글게 퍼져 테를 살짝 출렁이며 사라짐. |
 | `hd.py marquee` | 전구 간판 | 자줏빛 간판 테두리를 따라 둥근 전구가 줄지어 있고, 불빛이 한 칸씩 차례로 켜지며 흘러감. |
+| `hd.py glossycandy` | 글로시 캔디 | 반투명한 분홍 사탕 위로 빛이 흐릅니다. 기존 시안을 바탕으로 17가지 동작을 다시 제작했습니다. |
 
 **해양 생물 · 애니**
 
@@ -641,6 +643,7 @@ cursors.bat -Status                     :: 현재 상태
 ```
 
 - 새 구성표: `art/<id>/` 에 17칸을 모두 그리고 `schemes.json` 에 한 줄 추가 → `python build.py` → 커밋. 웹 처리 스크립트는 다시 설치할 필요 없음
+- 글로시 캔디 동작 확인 방법 — `win-cursor`에서 `python test_glossycandy.py`를 실행하면 `57 ANI, 187 combinations`가 표시됩니다. `python build.py`로 만든 미리보기에서 글로시 캔디를 선택하면 17개 역할이 1초마다 반복됩니다. 비교 시안에서 재제작한 파일은 `pic/glossycandy/`에 있습니다.
 - 구성표는 레지스트리 `HKCU\Control Panel\Cursors\Schemes` 에 값 하나로 저장되고, 17칸 경로를 정해진 순서로 쉼표로 이은 형식임
 - .ps1 은 한글 때문에 UTF-8 BOM 으로 저장해야 함 (Windows PowerShell 5.1 은 BOM 없으면 ANSI 로 읽음). 반대로 cursors.bat 과 setup.ps1 은 영문만 씀 (cmd 와 `irm` 이 코드페이지를 잘못 고를 수 있음)
 
