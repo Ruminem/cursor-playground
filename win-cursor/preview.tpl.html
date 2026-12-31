@@ -1729,7 +1729,8 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
       var d = DATA[sid] && DATA[sid][rid];
       if (!d) return;
       var own = plain || KEEP.indexOf(rid) >= 0 || CLASSIC_ONLY[sid];  // 링크·크기 조정 칸 등은 테마가 그린 것을 그대로 쓴다
-      card.querySelector('code').textContent = HD[sid] ? 'hd.py ' + HD[sid] + ' · ' + rid
+      card.querySelector('code').textContent = HD[sid] === 'ocean-motion' ? 'ocean-motion/' + sid + '/' + rid + '.ani'
+        : HD[sid] ? 'hd.py ' + HD[sid] + ' · ' + rid
         : own ? 'art/' + sid + '/' + rid + '.txt' : 'art/' + sid + ' 색 + smooth.py ' + shape;
       card.querySelector('.coords').innerHTML = d[5] + '×' + d[6] + ' · hotspot <b>' + d[1] + ',' + d[2] + '</b>';
       var stage = card.querySelector('.stage');

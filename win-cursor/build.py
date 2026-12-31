@@ -535,7 +535,7 @@ def build() -> str:
             # 카드에 미리 박아 두면 같은 그림이 페이지에 두 번 들어간다. CSS 커서 기본값은 첫 프레임
             if sid in OCEAN_SIDS:
                 blob = ocean_motion(sid, rid).read_bytes()
-                entry = ocean_bit(blob, rid, HD_PX if sid in HD else 32)
+                entry = ocean_bit(blob, rid, HD_PX)
                 png, (cx, cy) = ani_frames(blob)[0][32]
                 uri, where = uri_of(png), f"ocean-motion/{sid}/{rid}.ani"
             elif sid in HD:                             # 고화질은 build_hd 가 먼저 구워 둔 dist 에서 뜬다
@@ -610,7 +610,7 @@ def build() -> str:
         .replace("/*START*/", json.dumps(START))
         .replace("<!--START_ID-->", START)   # #app 의 처음 구성표. 따옴표 없이 속성에 들어간다
         .replace("/*CLASSIC_ONLY*/", json.dumps(sorted(CLASSIC_ONLY)))
-        .replace("/*HD*/", json.dumps(HD, sort_keys=True))
+        .replace("/*HD*/", json.dumps({**HD, **{sid: "ocean-motion" for sid in OCEAN_SIDS}}, sort_keys=True))
         .replace("/*HUE_KIND*/", json.dumps({s["id"]: k for s in SCHEMES if (k := hue_kind(s))},
                                             sort_keys=True, separators=(",", ":")))
         .replace("/*KEEP*/", json.dumps(sorted(KEEP)))
@@ -743,7 +743,7 @@ def build_ocean_one(job: tuple[str, str, bool, bool]) -> tuple[int, dict | None]
             (out / f"{rid}.ani").write_bytes(blob)
             count += 1
         if want_data:
-            data[rid] = ocean_bit(blob, rid)
+            data[rid] = ocean_bit(blob, rid, HD_PX)
     return count, data if want_data else None
 
 
@@ -1014,7 +1014,10 @@ def hd_hi(sid: str, shape: str | None = None) -> dict[str, str]:
         src = HERE / "dist" / shape / sid / f"{rid}.ani" if shape else None
         if src is None or not src.exists():
             src = HERE / "dist" / sid / f"{rid}.ani"
-        exact = ocean_motion(sid, rid, shape) is not None or final_motion(sid, rid, shape if shape and src.parent.parent.name == shape else None) is not None
+        native = ocean_motion(sid, rid, shape)
+        if native is not None:
+            src = native  # preview can be written before the copy worker finishes
+        exact = native is not None or final_motion(sid, rid, shape if shape and src.parent.parent.name == shape else None) is not None
         frames = ani_frames(src.read_bytes())
         got[rid] = strip([flat_motion_png(f[HD_HI][0]) if exact else f[HD_HI][0]
                           for f in (frames if exact else frames[::HD_STEP])])[0]
@@ -1027,12 +1030,14 @@ def write_hi(root: Path, shape_id: str, sids) -> set[str]:
     head = f'{{"px":{HD_HI},"step":{HD_STEP},'
     names = set()
     for sid in sids:
-        if sid not in HD:
+        if sid not in HD and sid not in OCEAN_SIDS:
             continue
         f = root / f"{sid}.hd.json"
         names.add(f.name)
         shape = None if shape_id == SHAPES[0]["id"] else shape_id
         srcs = [p for p in (HERE / "dist" / sid, HERE / "dist" / shape / sid if shape else None) if p and p.is_dir()]
+        if sid in OCEAN_SIDS:
+            srcs = [OCEAN / sid]
         newest = max(a.stat().st_mtime for p in srcs for a in p.glob("*.ani"))
         if f.exists() and f.stat().st_mtime >= newest:
             with f.open(encoding="utf-8") as fh:

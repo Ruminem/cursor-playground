@@ -14,7 +14,7 @@ def main():
             assert len(frames) == 24
             assert all(f.keys() == frames[0].keys() for f in frames)
             assert all(f[32][1] == frames[0][32][1] and f[64][1] == frames[0][64][1] for f in frames)
-            bit = build.ocean_bit(blob, rid, build.HD_PX if sid in build.HD else 32)
+            bit = build.ocean_bit(blob, rid, build.HD_PX)
             assert bit[7] == 24 and len(bit[9]) == 24
             for n in (32, 64):
                 coords = frames[0][n][1]
