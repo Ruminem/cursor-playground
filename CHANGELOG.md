@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 — 2027-01-01
+
+- Sea life: replace the ten animated schemes with 170 approved native role animations. Each contains 24 frames; the approved crab and sunfish default motions are kept. All existing unrelated schemes and shapes are retained.
+- 해양 생물 10종 170역할을 24프레임 원화 기반 모션으로 교체. 꽃게·개복치의 승인된 기본 모션은 그대로 유지하며, 다른 테마와 모양은 변경하지 않음.
+
 ## 1.4.0 — 2026-10-03
 
 - Smooth shapes are lit from a height field. The body's height is blurred, the surface normal is read from its gradient, and the shading is a diffuse term plus a specular highlight and a rim light — so the creases that used to survive along the edges at the larger sizes are gone

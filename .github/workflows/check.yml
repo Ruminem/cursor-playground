@@ -50,7 +50,7 @@ jobs:
             win-cursor/data
             win-cursor/.build-stamp.json
             win-cursor/.stencils.pkl
-          key: cursors-${{ runner.os }}-${{ hashFiles('win-cursor/art/**', 'win-cursor/*.py', 'win-cursor/hdfx/**', 'win-cursor/hdpet/**', 'win-cursor/pic/**', 'win-cursor/*.json', 'win-cursor/preview.tpl.html') }}
+          key: cursors-${{ runner.os }}-${{ hashFiles('win-cursor/art/**', 'win-cursor/*.py', 'win-cursor/hdfx/**', 'win-cursor/hdpet/**', 'win-cursor/pic/**', 'win-cursor/ocean-motion/**/*.ani', 'win-cursor/*.json', 'win-cursor/preview.tpl.html') }}
           restore-keys: cursors-${{ runner.os }}-
       - id: plan
         name: 다시 구울 고화질 칸을 샤드로 나누기
@@ -82,6 +82,9 @@ jobs:
       - name: 바뀐 자리만 갈아 끼우기가 통째로 만든 것과 같은지
         working-directory: win-cursor
         run: python test_stamp.py
+      - name: 해양생물 원본 네이티브 애니메이션 검증
+        working-directory: win-cursor
+        run: python test_ocean_motion.py
 
   shard:
     needs: plan
@@ -139,7 +142,7 @@ jobs:
             win-cursor/data
             win-cursor/.build-stamp.json
             win-cursor/.stencils.pkl
-          key: cursors-${{ runner.os }}-${{ hashFiles('win-cursor/art/**', 'win-cursor/*.py', 'win-cursor/hdfx/**', 'win-cursor/hdpet/**', 'win-cursor/pic/**', 'win-cursor/*.json', 'win-cursor/preview.tpl.html') }}
+          key: cursors-${{ runner.os }}-${{ hashFiles('win-cursor/art/**', 'win-cursor/*.py', 'win-cursor/hdfx/**', 'win-cursor/hdpet/**', 'win-cursor/pic/**', 'win-cursor/ocean-motion/**/*.ani', 'win-cursor/*.json', 'win-cursor/preview.tpl.html') }}
           restore-keys: cursors-${{ runner.os }}-
 
       # 샤드가 구운 파일을 캐시에서 받은 dist 위에 덮는다
@@ -258,6 +261,8 @@ jobs:
         run: |
           cmd /c rd /s /q .git                       # 읽기 전용 팩 파일이 있어도 지운다
           if (Test-Path .git) { Write-Host '.git 을 못 지웠음'; exit 1 }
+          # Native source ANI is already copied to dist; do not publish a second copy.
+          Remove-Item win-cursor/ocean-motion -Recurse -Force -ErrorAction Stop
           Get-ChildItem -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
 
       - uses: actions/upload-pages-artifact@v5

@@ -83,16 +83,16 @@ Schemes with `"animated": true` are built as animated cursors (.ani). The tables
 
 | Folder | Name | Style |
 |---|---|---|
-| `art/whalesharkanim` | Whale shark | A swimming whale shark — tail beats, gaping mouth, bubbles and caustic light across the body. |
-| `art/dolphinanim` | Dolphin | A swimming dolphin — tail beats, bubbles and caustic light across the body. |
-| `art/shrimpanim` | Shrimp | A swimming shrimp — tail beats, bubbles and caustic light across the body. |
-| `art/pufferanim` | Pufferfish | A swimming pufferfish — tail beats, bubbles and caustic light, and it puffs up and deflates while you wait. |
-| `art/molaanim` | Ocean sunfish | A swimming ocean sunfish — its tall dorsal and anal fins beat in turn while caustic light drifts across the body. |
-| `art/catsharkanim` | Cloudy catshark | A cloudy catshark wriggling in an eel-like S — bubbles rise from its gills and caustic light drifts across the body. |
-| `hd.py bukang` | Bukang | The shark that spent twelve days in a Busan North Port canal in autumn 2026 — a dusky shark with a blue-grey back, white belly and tall dorsal fin, beating its tail and puffing bubbles from its gills. |
-| `art/otteranim` | Sea otter | A sea otter floating on its back — it taps a clam on its tummy with a stone, and covers its face with both paws to say no. |
-| `art/crabanim` | Crab | A sideways-scuttling crab — it lifts and snaps its claws and blows little bubbles while you wait. |
-| `art/octopusanim` | Octopus | A round chibi octopus — its eight arms ripple as it moves, and it puffs a cloud of ink while you wait. |
+| `art/whalesharkanim` | Whale shark | A spotted whale shark with new poses and 24-frame movement per role. |
+| `art/dolphinanim` | Dolphin | An energetic blue dolphin with role-specific poses and 24-frame motions. |
+| `art/shrimpanim` | Shrimp | An orange shrimp with lively antennae, tail poses and 24-frame role animations. |
+| `art/pufferanim` | Pufferfish | A chubby golden puffer with expressive poses and 24-frame role animations. |
+| `art/molaanim` | Ocean sunfish | A round sunfish with the approved default animation and new 24-frame role motions. |
+| `art/catsharkanim` | Cloudy catshark | A playful catshark with distinctive role poses and 24-frame animations. |
+| `hd.py bukang` | Bukang | Bukang the blue-grey shark — distinct poses and 24-frame role animations. |
+| `art/otteranim` | Sea otter | A cute sea otter with a shell — different poses and 24-frame motions for each role. |
+| `art/crabanim` | Crab | A friendly crab with the approved default animation and new 24-frame role motions. |
+| `art/octopusanim` | Octopus | A pink octopus with expressive tentacle poses and 24-frame role motions. |
 
 **Forest friends · Animated**
 
@@ -433,16 +433,16 @@ python make_cur.py my-art.png out/mine.cur --hotspot 0,0   # PNG (transparent ba
 
 | 폴더 | 이름 | 스타일 |
 |---|---|---|
-| `art/whalesharkanim` | 고래상어 | 헤엄치는 고래상어. 꼬리질과 입 벌림, 거품, 몸 위로 빛 물결이 지나가는 커서. |
-| `art/dolphinanim` | 돌고래 | 헤엄치는 돌고래. 꼬리질과 거품, 몸 위로 빛 물결이 지나가는 커서. |
-| `art/shrimpanim` | 새우 | 헤엄치는 새우. 꼬리질과 거품, 몸 위로 빛 물결이 지나가는 커서. |
-| `art/pufferanim` | 복어 | 헤엄치는 복어. 꼬리질과 거품, 빛 물결이 지나가고 기다릴 때는 부풀었다 오그라드는 커서. |
-| `art/molaanim` | 개복치 | 헤엄치는 개복치. 등·뒷지느러미를 번갈아 흔들고 몸 위로 빛 물결이 지나가는 커서. |
-| `art/catsharkanim` | 괴상어 | 뱀장어처럼 S 자로 몸을 흔들며 헤엄치는 괴상어. 아가미에서 거품이 오르고 몸 위로 빛 물결이 지나가는 커서. |
-| `hd.py bukang` | 부캉이 | 2026년 가을 부산 북항 수로에 열이틀 머문 상어. 회청색 등에 흰 배, 세모 등지느러미를 세우고 꼬리를 까딱이며 아가미에서 거품을 올리는 무태상어 커서. |
-| `art/otteranim` | 해달 | 등을 대고 둥실 떠 있는 해달. 배 위 조개를 돌로 콩콩 두드리고, 거절할 때는 두 앞발로 얼굴을 가리는 커서. |
-| `art/crabanim` | 꽃게 | 옆걸음 치는 꽃게. 집게를 들었다 벌렸다 하고 입에서 거품을 뽀글뽀글 올리는 커서. |
-| `art/octopusanim` | 문어 | 동글동글한 치비 문어. 다리 여덟 개를 물결치듯 흔들고, 기다릴 때는 먹물을 퐁 뿜는 커서. |
+| `art/whalesharkanim` | 고래상어 | 점박이 고래상어. 역할마다 새 포즈와 24프레임 동작. |
+| `art/dolphinanim` | 돌고래 | 활발한 파란 돌고래. 역할별 다양한 포즈와 24프레임 모션. |
+| `art/shrimpanim` | 새우 | 주황빛 새우. 수염과 꼬리가 돋보이는 역할별 24프레임 포즈 모션. |
+| `art/pufferanim` | 복어 | 통통한 황금빛 복어. 역할별 표정과 새 포즈의 24프레임 모션. |
+| `art/molaanim` | 개복치 | 동글동글한 개복치. 승인된 기본 모션과 새 역할별 24프레임 동작. |
+| `art/catsharkanim` | 괴상어 | 고양이처럼 귀여운 괴상어. 역할별 개성 있는 포즈와 24프레임 모션. |
+| `hd.py bukang` | 부캉이 | 회청색 상어 부캉이. 역할마다 표정과 포즈가 달라지는 24프레임 모션. |
+| `art/otteranim` | 해달 | 조개를 든 귀여운 해달. 역할마다 다른 자세와 24프레임 모션. |
+| `art/crabanim` | 꽃게 | 집게를 치켜든 꽃게. 승인된 기본 모션과 새 역할별 24프레임 동작. |
+| `art/octopusanim` | 문어 | 분홍빛 문어. 여덟 다리의 다양한 포즈와 24프레임 역할 모션. |
 
 **숲속 친구들 · 애니**
 

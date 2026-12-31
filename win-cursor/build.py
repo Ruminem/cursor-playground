@@ -36,6 +36,8 @@ import hdpic  # 그림 결(pic/<구성표>/ 의 포즈 PNG + hd 기호). hdmini 
 from make_cur import SIZES, curs_to_ani, pngs_to_cur
 
 HERE = Path(__file__).parent
+OCEAN = HERE / "ocean-motion"
+OCEAN_SIDS = frozenset("bukanganim catsharkanim crabanim dolphinanim molaanim octopusanim otteranim pufferanim shrimpanim whalesharkanim".split())
 STENCILS = HERE / ".stencils.pkl"   # 매끈한 모양의 스텐실. 빌드가 먼저 구워 두고 워커들이 읽어 나눠 쓴다
 
 # 구성표 목록은 schemes.json 한 곳에 둔다 (install.ps1, handler.ps1 도 같은 파일을 읽음)
@@ -206,6 +208,11 @@ def _hashes() -> tuple[dict, dict, str]:
     art |= {s["id"]: _sha(hd, *([pet[s["hd"]]] if s["hd"] in pet else []), *([pic[s["hd"]]] if s["hd"] in pic else []),
                           json.dumps(s, sort_keys=True))
             for s in SCHEMES if s.get("hd")}
+    # Exact ocean assets are a separate worker and input hash, so untouched themes retain cached output.
+    ocean_code = _dump(_reach(tree, {"build_ocean_one", "build_ocean_hd", "ocean_bit"}))
+    for sid in sorted(OCEAN_SIDS):
+        sources = [ocean_motion(sid, rid) for rid, _, _ in ROLES + EXTRA]
+        art[sid] = _sha(art[sid], ocean_code, *(source.read_bytes() for source in sources))
     # 펫 결의 모양 탭은 화살표 하나만 그 모양으로 굽는다(build_hd_shape). 펫 재료 + 그 모양 줄만 든 smooth.py + 굽는 코드 —
     # build_one 쪽 코드(code)는 안 넣는다. 넣으면 기존 구성표 코드를 고칠 때마다 흰냥이 모양 화살표를 다시 굽는다
     shaped = _dump(_reach(tree, {"build_hd_shape", "hd_bit"}))
@@ -526,7 +533,12 @@ def build() -> str:
         for rid, rlabel, fallback in ROLES + EXTRA:
             # 그림은 프레임을 이은 한 장(strip)으로 넘기고 페이지 스크립트가 카드에 깔고 자리를 옮긴다.
             # 카드에 미리 박아 두면 같은 그림이 페이지에 두 번 들어간다. CSS 커서 기본값은 첫 프레임
-            if sid in HD:                               # 고화질은 build_hd 가 먼저 구워 둔 dist 에서 뜬다
+            if sid in OCEAN_SIDS:
+                blob = ocean_motion(sid, rid).read_bytes()
+                entry = ocean_bit(blob, rid, HD_PX if sid in HD else 32)
+                png, (cx, cy) = ani_frames(blob)[0][32]
+                uri, where = uri_of(png), f"ocean-motion/{sid}/{rid}.ani"
+            elif sid in HD:                             # 고화질은 build_hd 가 먼저 구워 둔 dist 에서 뜬다
                 entry = hd_bit(sid, rid)
                 png, (cx, cy) = ani_frames((HERE / "dist" / sid / f"{rid}.ani").read_bytes())[0][32]
                 uri, where = uri_of(png), f"hd.py {HD[sid]} · {rid}"
@@ -708,6 +720,41 @@ def build_one(job: tuple[str, str, bool, bool]) -> tuple[int, tuple | None]:
     return count, (data if want_data else None)
 
 
+def ocean_motion(sid: str, rid: str, shape: str | None = None) -> Path | None:
+    if shape is not None or sid not in OCEAN_SIDS:
+        return None
+    source = OCEAN / sid / f"{rid}.ani"
+    if not source.is_file():
+        raise FileNotFoundError(source)
+    return source
+
+
+def build_ocean_one(job: tuple[str, str, bool, bool]) -> tuple[int, dict | None]:
+    shape_id, sid, want_dist, want_data = job
+    assert shape_of(shape_id) is None and sid in OCEAN_SIDS
+    out = HERE / "dist" / sid
+    if want_dist:
+        out.mkdir(parents=True, exist_ok=True)
+    data = {}
+    count = 0
+    for rid, _, _ in ROLES + EXTRA:
+        blob = ocean_motion(sid, rid).read_bytes()
+        if want_dist:
+            (out / f"{rid}.ani").write_bytes(blob)
+            count += 1
+        if want_data:
+            data[rid] = ocean_bit(blob, rid)
+    return count, data if want_data else None
+
+
+def build_ocean_hd(job: tuple[str, str]) -> int:
+    sid, rid = job
+    out = HERE / "dist" / sid
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{rid}.ani").write_bytes(ocean_motion(sid, rid).read_bytes())
+    return 1
+
+
 def final_motion(sid: str, rid: str, shape: str | None = None) -> Path | None:
     """승인된 그림 결 원화의 네이티브 내보내기. 미리보기와 설치가 같은 파일에서 나온다."""
     pic = hdpic.PICS.get(HD[sid])
@@ -777,7 +824,7 @@ def build_hd_cell(unit: list) -> int:
     shaped_cells 가 아니라 cells 를 본다). 이 함수는 일감 해시에 안 든다 — build_hd_shape 의 칸 고르는 법이 바뀌면 같이 볼 것"""
     shape, sid, rid = unit
     if not shape:
-        return build_hd((sid, rid))
+        return (build_ocean_hd if sid in OCEAN_SIDS else build_hd)((sid, rid))
     real = hdmini.shaped_cells
     hdmini.shaped_cells = lambda style: [rid]
     try:
@@ -866,6 +913,22 @@ def flat_motion_png(png: bytes) -> bytes:
     return hdlib.png(b"".join(rows), side, side)
 
 
+def ocean_bit(blob: bytes, rid: str, side: int = 32) -> list:
+    frames = ani_frames(blob)
+    assert len(frames) == 24
+    ticks = motion_rates(blob, len(frames))
+    uri, box = strip([flat_motion_png(f[side][0]) for f in frames], rid == "arrow")
+    # Match every stored cursor size where a common 256px coordinate exists, as in native HD.
+    hx, hy = (next((p / 8 for p in range(256) if all(p * z // 256 == f[1][axis] for z, f in frames[0].items())),
+                   frames[0][64][1][axis] / 2) for axis in (0, 1))
+    n, raw = _scanlines(flat_motion_png(frames[0][32][0]))
+    ink = [(x, y) for y in range(n) for x in range(n)
+           if raw[y * (n * 4 + 1) + 1 + x * 4 + 3] > 8]
+    fallback = next(f for r, _, f in ROLES + EXTRA if r == rid)
+    return [uri, hx, hy, fallback, ticks[0] * 1000 / 60,
+            max(x for x, _ in ink) + 1, max(y for _, y in ink) + 1, len(frames), box, ticks]
+
+
 def hd_bit(sid: str, rid: str, shape: str | None = None) -> list:
     """고화질 구성표의 시안 데이터 칸 하나 — data_bit 과 같은 꼴. 다시 그리지 않고 build_hd 가 구운 dist 의 .ani 에서
     HD_PX 판을 HD_STEP 장마다 떠 온다. 핫스팟은 32칸 판 기준 소수(256 판 픽셀 / 8)라 페이지가 어느 크기로 줄여
@@ -951,7 +1014,7 @@ def hd_hi(sid: str, shape: str | None = None) -> dict[str, str]:
         src = HERE / "dist" / shape / sid / f"{rid}.ani" if shape else None
         if src is None or not src.exists():
             src = HERE / "dist" / sid / f"{rid}.ani"
-        exact = final_motion(sid, rid, shape if shape and src.parent.parent.name == shape else None) is not None
+        exact = ocean_motion(sid, rid, shape) is not None or final_motion(sid, rid, shape if shape and src.parent.parent.name == shape else None) is not None
         frames = ani_frames(src.read_bytes())
         got[rid] = strip([flat_motion_png(f[HD_HI][0]) if exact else f[HD_HI][0]
                           for f in (frames if exact else frames[::HD_STEP])])[0]
@@ -1230,10 +1293,10 @@ if __name__ == "__main__":
         hd_cost = lambda j: hdlib.frames(HD[j[0]], j[1])[0]
         hd_jobs.sort(key=hd_cost, reverse=True)
         t_sub = time.time()
-        hd_futs = {pool.submit(timed, build_hd, j): j for j in hd_jobs}
+        hd_futs = {pool.submit(timed, build_ocean_hd if j[0] in OCEAN_SIDS else build_hd, j): j for j in hd_jobs}
         shape_cost = lambda j: sum(hdlib.frames(f"{HD[j[1]]}@{j[0]}", r)[0] for r in hdmini.shaped_cells(f"{HD[j[1]]}@{j[0]}"))
         shape_futs = {pool.submit(timed, build_hd_shape, j): j for j in hd_shape_jobs}
-        jobs = {pool.submit(timed, build_one, j): j for j in jobs_of}
+        jobs = {pool.submit(timed, build_ocean_one if j[1] in OCEAN_SIDS else build_one, j): j for j in jobs_of}
         held["hd"], held["hdshape"], held["jobs"] = hd_futs, shape_futs, jobs
         whole = sum(map(cost, jobs_of)) or 1            # 진행률은 이 어림 값의 합으로 센다
         total, made, spent, per_sid, got, step = 0, {}, {}, {}, 0, 1
