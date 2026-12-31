@@ -42,6 +42,25 @@ STENCILS = HERE / ".stencils.pkl"   # 매끈한 모양의 스텐실. 빌드가 �
 SCHEMES = json.loads((HERE / "schemes.json").read_text(encoding="utf-8"))
 # 커서 모양 목록. 첫 번째가 기본(테마 그림 그대로)이고, 나머지는 smooth.py 가 그려 테마 색을 입힌다
 SHAPES = json.loads((HERE / "shapes.json").read_text(encoding="utf-8"))
+# 전용 모양은 공용 목록과 분리한다. 테마, 분류, 실제 원화가 모두 맞아야 추가한다.
+COMMON = SHAPES[:]
+SCOPED = {}
+for scheme in SCHEMES:
+    for option in scheme.get("extra_shapes", []):
+        key = option["id"]
+        if not (key.isascii() and key.isalpha() and key.islower() and len(key) <= 12) or any(s["id"] == key for s in COMMON):
+            raise ValueError(key)
+        if scheme["category"] != option["category"] or scheme.get("hd") not in hdpic.PICS:
+            raise ValueError((key, scheme["id"]))
+        if key not in SCOPED:
+            SHAPES.append(option)
+            SCOPED[key] = []
+        style = scheme["hd"]
+        for role in hdmini.shaped_cells(f"{style}@{key}"):
+            asset = hdpic.PICS[style].dir / f"final-{key}-{role}.ani"
+            if not asset.is_file():
+                raise FileNotFoundError(asset)
+        SCOPED[key].append(scheme["id"])
 START = "hdclay"        # 시안 페이지가 처음 여는 구성표. 이것의 기본 모양 그림만 페이지에 박는다
 # 구성표 → 재질. 빛을 어떻게 되받는지만 정하고 색은 그대로다 (smooth.MATERIALS)
 MAT = {s["id"]: s.get("material") for s in SCHEMES}
@@ -293,6 +312,8 @@ def hue_kind(s: dict) -> str | None:
 
 def drawn(shape_id: str) -> list[str]:
     """그 모양으로 그리는 구성표들. 테스트가 SCHEMES 를 갈아 끼우므로 부를 때마다 센다"""
+    if shape_id in SCOPED:
+        return [s["id"] for s in SCHEMES if s["id"] in SCOPED[shape_id]]
     return [s["id"] for s in SCHEMES if shape_id == SHAPES[0]["id"] or s["id"] not in CLASSIC_ONLY]
 
 
@@ -460,9 +481,15 @@ def tab_pic(shape: str | None) -> bytes:
     return smoothlib.page(shape, "arrow", frames, None, None, at)[0][0]
 
 
-def visible_shapes():
+def visible_shapes(sid=None):
     """Keep legacy files addressable without offering them as new choices."""
-    return [s for s in SHAPES if not s.get("legacy")]
+    return [s for s in SHAPES if not s.get("legacy") and
+            (s["id"] not in SCOPED or sid in SCOPED[s["id"]] or sid == "*")]
+
+
+def shape_options():
+    return [dict(id=s["id"], name=s["name"], desc=s["desc"], schemes=SCOPED.get(s["id"]))
+            for s in visible_shapes("*")]
 
 
 def build() -> str:
@@ -523,9 +550,15 @@ def build() -> str:
     # 모양 탭. 단추에 붙는 그림은 탭 아이콘 화살표(favicon.txt)를 그 모양으로 그린 것 — 첫 구성표의 화살표를 쓰던 때는
     # 첫 구성표가 art 없는 고화질이 되자(2026-10-11) 여기서 넘어졌다
     tabs = []
-    for i, shp in enumerate(visible_shapes()):
-        pic = uri_of(tab_pic(shape_of(shp["id"])))
-        tabs.append(f'<button type="button" class="shape c-hand{" smooth" if i else ""}" role="tab" data-shape="{shp["id"]}"'
+    for i, shp in enumerate(visible_shapes("*")):
+        key = shp["id"]
+        if key in SCOPED:
+            src = final_motion(SCOPED[key][0], "arrow", key)
+            pic = uri_of(ani_frames(src.read_bytes())[0][32][0])
+        else:
+            pic = uri_of(tab_pic(shape_of(key)))
+        hidden = " hidden" if key in SCOPED else ""
+        tabs.append(f'<button{hidden} type="button" class="shape c-hand{" smooth" if i else ""}" role="tab" data-shape="{shp["id"]}"'
                     f' aria-selected="{"true" if i == 0 else "false"}"><i style="background-image:url({pic})"></i>{shp["name"]}</button>')
 
     # 기본 모양 그림도 다른 모양처럼 data/<기본>/ 로 내보내고, 페이지에는 칸 정보와 START 그림만 남긴다.
@@ -548,7 +581,7 @@ def build() -> str:
         .replace("/*KEEP*/", json.dumps(sorted(KEEP)))
         .replace("<!--SHAPES-->", "".join(tabs))
         .replace("/*LEGACY_SHAPES*/", json.dumps([s["id"] for s in SHAPES if s.get("legacy")]))
-        .replace("/*SHAPE_LIST*/", json.dumps([{k: s[k] for k in ("id", "name", "desc")} for s in visible_shapes()], ensure_ascii=False, separators=(",", ":")))
+        .replace("/*SHAPE_LIST*/", json.dumps(shape_options(), ensure_ascii=False, separators=(",", ":")))
         .replace("/*CURSOR_CSS*/", "\n".join(css[START]))
         .replace("/*CURSOR_DATA*/", json.dumps(data, separators=(",", ":")))
         .replace("<!--FAVICON-->", favicon())
@@ -953,7 +986,7 @@ def prune() -> list[str]:
     dist, data = HERE / "dist", HERE / "data"
     gone = [d for d in dist.glob("*/") if d.name not in sids | shps] if dist.is_dir() else []
     gone += [d for shp in shps - {SHAPES[0]["id"]} if (dist / shp).is_dir()
-             for d in (dist / shp).glob("*/") if d.name not in sids - CLASSIC_ONLY]
+             for d in (dist / shp).glob("*/") if d.name not in drawn(shp)]
     gone += [d for d in data.glob("*/") if d.name not in shps] if data.is_dir() else []
     for d in gone:
         shutil.rmtree(d)

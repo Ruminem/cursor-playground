@@ -30,8 +30,8 @@ def main():
                 check(path.read_bytes())
                 sources.add(path)
             count += 1
-    assert (len(sources), count) == (57, 187)
-    print("Jelly Berry OK: 57 ANI, 187 combinations")
+    assert (len(sources), count) == (69, 238)
+    print("Jelly Berry OK: 69 ANI, 238 combinations")
 
 
 if __name__ == "__main__":

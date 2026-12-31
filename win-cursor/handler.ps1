@@ -111,7 +111,11 @@ function Get-Scheme($id) {
 }
 
 # 커서 모양 목록도 Pages 에서 읽는다. 첫 번째가 기본 모양이고, 그때는 dist/<구성표>/ 를 그대로 쓴다
-function Get-Shape($id) {
+function Get-Shape($id, $scheme) {
+    if ($id -cnotmatch '^[a-z]{1,12}$') { return }
+    foreach ($option in $scheme.extra_shapes) {
+        if ($option.id -ceq $id -and $option.category -ceq $scheme.category -and $option.name -match '^[\p{L}\p{N} ]{1,20}$') { return $option }
+    }
     $shapes = @(Get-List 'shapes.json')
     $entry = $shapes | Where-Object { $_.id -ceq $id } | Select-Object -First 1
     # 기본 모양은 따로 받을 것이 없어 아무것도 돌려주지 않는다. 이름은 레지스트리에 들어가므로 글자·숫자·공백만
@@ -630,7 +634,7 @@ if ($Apply) {
     $entry = Get-Scheme $Apply
     if (-not $entry) { return }
     # $Shape 는 [string] 파라미터라 같은 이름(대소문자 무시)의 변수에 객체를 넣으면 문자열이 된다
-    $shapeEntry = if ($Shape) { Get-Shape $Shape } else { $null }
+    $shapeEntry = if ($Shape) { Get-Shape $Shape $entry } else { $null }
     $dots = if ($DotSlots) { Get-DotFiles "dot.$DotSlots" } elseif ($Dot) { @('hand') } else { @() }
     if ($null -eq $dots) { return }
     $hue = Get-HueToken $Hue
@@ -654,7 +658,7 @@ try {
         if ($shapeId) { Request-List 'shapes.json' }   # 두 목록을 같이 받는다
         $entry = Get-Scheme $id
         if (-not $entry) { Notify "알 수 없는 구성표라 무시함`n$id" -IsError; return }
-        $shapeEntry = if ($shapeId) { Get-Shape $shapeId } else { $null }
+        $shapeEntry = if ($shapeId) { Get-Shape $shapeId $entry } else { $null }
         # 모르는 모양은 기본 모양으로 적용한다. 2026-10-04 모양 다섯을 지웠는데, 그 이름이 박힌 예약·주소가 PC 에 남아 있다
         if ($null -eq $dots) { Notify "알 수 없는 클릭 점 칸이라 무시함`n$($Matches[6])" -IsError; return }
         $name = Get-SchemeName $entry $hue $shapeEntry $dots
@@ -698,7 +702,7 @@ try {
             $dots = Get-DotFiles $dotToken
             $hour, $id, $hue, $shapeId = $bits
             $entry = Get-Scheme $id
-            $shapeEntry = if ($shapeId) { Get-Shape $shapeId } else { $null }
+            $shapeEntry = if ($shapeId) { Get-Shape $shapeId $entry } else { $null }
             $hue = Get-HueToken $hue
             if (-not $entry -or [int]$hour -gt 23 -or $null -eq $hue -or $null -eq $dots) { Notify "알 수 없는 자동 전환 요청이라 무시함`n$part" -IsError; return }
             $plan += @{ Hour = [int]$hour; Id = $id; Hue = $hue; Shape = $(if ($shapeEntry) { $shapeEntry.id }); Dots = $dots; Name = Get-SchemeName $entry $hue $shapeEntry $dots }

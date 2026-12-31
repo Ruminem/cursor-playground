@@ -15,7 +15,8 @@ $ErrorActionPreference = 'Stop'
 
 # 폴더 이름 = 표시 이름. 목록은 schemes.json 한 곳에 둔다
 $schemes = [ordered]@{}
-Get-Content (Join-Path $PSScriptRoot 'schemes.json') -Raw -Encoding UTF8 | ConvertFrom-Json | ForEach-Object { $_ } | ForEach-Object { $schemes[$_.id] = $_.name }
+$schemeRows = Get-Content (Join-Path $PSScriptRoot 'schemes.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$schemeRows | ForEach-Object { $schemes[$_.id] = $_.name }
 # 커서 모양. 첫 번째가 기본이고, 다른 모양은 미리 만들어 둔 dist\<모양>\<구성표>\ 의 커서를 그대로 쓴다
 $shapes = [ordered]@{}
 $shapeRows = Get-Content (Join-Path $PSScriptRoot 'shapes.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -24,6 +25,16 @@ $visibleIds = @($shapeRows | Where-Object { -not $_.legacy } | ForEach-Object { 
 $plain = @($shapes.Keys)[0]
 $shapeId = $plain
 if ($Shape) {
+    # 전용 모양은 지정한 단일 테마에서만 쓴다. 다른 테마의 직접 요청은 기본으로 복귀한다.
+    foreach ($row in $schemeRows) {
+        foreach ($extra in $row.extra_shapes) {
+            if ($extra.id -ceq $Shape -and $extra.category -ceq $row.category) {
+                if ($Scheme.Count -eq 1 -and $Scheme[0] -eq $row.id) { $shapes[$Shape] = $extra.name }
+                elseif ($Uninstall) { throw '전용 모양을 제거할 테마를 하나 지정하세요.' }
+                else { $Shape = $plain }
+            }
+        }
+    }
     if (-not $shapes.Contains($Shape)) { throw "없는 모양: $Shape (가능: $($visibleIds -join ', '))" }
     $shapeId = $Shape
 }

@@ -21,7 +21,7 @@ def check(blob):
 def main():
     sources = set()
     count = 0
-    for shape in build.SHAPES:
+    for shape in build.COMMON:
         key = build.shape_of(shape["id"])
         assert SID in build.drawn(shape["id"])
         if key:

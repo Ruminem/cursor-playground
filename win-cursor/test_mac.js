@@ -70,7 +70,7 @@ function press(sid, shape, hue) {
       return cv;
     };
     const window = {
-      cpHue: () => hue, cpHueSay: d => `색조 ${d}°`, cpShape: () => shape, cpShapes: () => shapes, cpAnimated: () => animated(sid),
+      cpHue: () => hue, cpHueSay: d => `색조 ${d}°`, cpShape: () => shape, cpShapes: () => shapes.concat(schemes.find(s => s.id === sid).extra_shapes || []), cpAnimated: () => animated(sid),
       cpClassicOnly: classicOnly,
       cpRotate(d, deg) { if (deg !== hue) bad.push('색조가 안 넘어감'); },
     };
@@ -125,9 +125,9 @@ function check(xml) {
 (async () => {
   const t0 = Date.now(), fails = [];
   let n = 0;
-  for (const s of schemes) for (const sh of shapes) {
+  for (const s of schemes) for (const sh of shapes.concat(s.extra_shapes || [])) {
     // 색조 돌리기 길도 한 번씩 지나가게, 모양마다 구성표 하나는 120° 로 누른다
-    const hue = s === schemes[shapes.indexOf(sh) % schemes.length] ? 120 : 0;
+    const hue = sh.category || s === schemes[shapes.indexOf(sh) % schemes.length] ? 120 : 0;
     const r = await press(s.id, sh.id, hue);
     n++;
     const why = [...r.bad];
@@ -139,7 +139,7 @@ function check(xml) {
     else why.push(...check(r.xml));
     if (why.length) fails.push(`${s.id} × ${sh.id}: ${[...new Set(why)].slice(0, 5).join(' · ')}`);
   }
-  console.log(`맥용 .cape ${n}벌 구움 (구성표 ${schemes.length}종 × 모양 ${shapes.length}가지) · 실패 ${fails.length} · ${((Date.now() - t0) / 1000).toFixed(1)}초`);
+  console.log(`맥용 .cape ${n}벌 구움 (구성표 ${schemes.length}종 · 공용 및 호환 ${shapes.length}가지와 전용 모양) · 실패 ${fails.length} · ${((Date.now() - t0) / 1000).toFixed(1)}초`);
   fails.slice(0, 30).forEach(f => console.log('  ' + f));
   process.exit(fails.length ? 1 : 0);
 })();

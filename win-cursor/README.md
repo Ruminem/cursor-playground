@@ -645,8 +645,8 @@ cursors.bat -Status                     :: 현재 상태
 ```
 
 - 새 구성표: `art/<id>/` 에 17칸을 모두 그리고 `schemes.json` 에 한 줄 추가 → `python build.py` → 커밋. 웹 처리 스크립트는 다시 설치할 필요 없음
-- 젤리 베리 동작 확인 방법 — `win-cursor`에서 `python test_jellyberry.py`를 실행하면 `57 ANI, 187 combinations`가 표시됩니다. `python build.py`로 만든 미리보기에서 젤리 → 젤리 베리를 선택하면 각 역할의 24프레임이 1.2초마다 반복됩니다.
-- 모양 목록 확인 방법 — `python test_visible_shapes.py`의 기대 결과는 `6 visible, 5 legacy, 204 visible role combinations`입니다. 웹과 등록 메뉴에는 6개만 표시됩니다. 과거 모양 5개의 파일은 기존 주소를 위해 유지하며, 웹에서 예전 설정을 불러오면 기본 모양을 사용합니다.
+- 젤리 베리 동작 확인 방법 — `win-cursor`에서 `python test_jellyberry.py`를 실행하면 `69 ANI, 238 combinations`가 표시됩니다. `python build.py`로 만든 미리보기에서 젤리 → 젤리 베리를 선택하면 각 역할의 24프레임이 1.2초마다 반복됩니다.
+- 모양 목록 확인 방법 — `python test_visible_shapes.py`의 기대 결과는 `6 visible, 5 legacy, 255 visible role combinations`입니다. 공통 6개에 젤리 베리만 라임 대시·소다 프레임·블루 핀을 추가합니다. `schemes.json`의 `extra_shapes`는 분류와 원화가 일치해야 합니다. Windows 연결을 이전에 설치한 경우 시안 페이지의 연결 설정을 한 번 다시 실행합니다. 로컬 등록은 빌드 후 `./install.ps1 -Install -Scheme jellyberry -Shape limedash`처럼 테마를 지정합니다. 과거 모양 5개의 파일은 기존 주소를 위해 유지하며, 웹에서 예전 설정을 불러오면 기본 모양을 사용합니다.
 - 글로시 캔디 동작 확인 방법 — `win-cursor`에서 `python test_glossycandy.py`를 실행하면 `57 ANI, 187 combinations`가 표시됩니다. `python build.py`로 만든 미리보기에서 글로시 캔디를 선택하면 17개 역할이 1초마다 반복됩니다. 비교 시안에서 재제작한 파일은 `pic/glossycandy/`에 있습니다.
 - 구성표는 레지스트리 `HKCU\Control Panel\Cursors\Schemes` 에 값 하나로 저장되고, 17칸 경로를 정해진 순서로 쉼표로 이은 형식임
 - .ps1 은 한글 때문에 UTF-8 BOM 으로 저장해야 함 (Windows PowerShell 5.1 은 BOM 없으면 ANSI 로 읽음). 반대로 cursors.bat 과 setup.ps1 은 영문만 씀 (cmd 와 `irm` 이 코드페이지를 잘못 고를 수 있음)
