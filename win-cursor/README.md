@@ -50,6 +50,8 @@ Schemes with `"animated": true` are built as animated cursors (.ani). The tables
 | Folder | Name | Style |
 |---|---|---|
 | `hd.py jellyberry` | Jelly Berry | Bubbles rise and light flows through plump raspberry jelly. |
+| `hd.py melondrop` | Melon Drop | Tiny seeds drift through translucent watermelon jelly. |
+| `hd.py opalkite` | Opal Kite | Opal facets tilt gently beneath a clear blue shell. |
 
 **Effects · Animated**
 
@@ -398,6 +400,8 @@ python make_cur.py my-art.png out/mine.cur --hotspot 0,0   # PNG (transparent ba
 | 폴더 | 이름 | 스타일 |
 |---|---|---|
 | `hd.py jellyberry` | 젤리 베리 | 통통한 라즈베리 젤리 속에서 기포가 떠오르고 빛이 흐릅니다. |
+| `hd.py melondrop` | 수박 드롭 | 투명한 수박 과육 속에서 씨앗이 가볍게 오르내립니다. |
+| `hd.py opalkite` | 오팔 카이트 | 푸른 유리 안에서 자개 조각이 살며시 기울어집니다. |
 
 **이펙트 · 애니**
 
@@ -647,7 +651,7 @@ cursors.bat -Status                     :: 현재 상태
 - 새 구성표: `art/<id>/` 에 17칸을 모두 그리고 `schemes.json` 에 한 줄 추가 → `python build.py` → 커밋. 웹 처리 스크립트는 다시 설치할 필요 없음
 - 젤리 베리 동작 확인 방법 — `win-cursor`에서 `python test_jellyberry.py`를 실행하면 `69 ANI, 238 combinations`가 표시됩니다. `python build.py`로 만든 미리보기에서 젤리 → 젤리 베리를 선택하면 각 역할의 24프레임이 1.2초마다 반복됩니다.
 - 전용 모양은 위 검사에서 일반·백그라운드·도움말·사람 선택의 32·64·128px 윤곽이 24개씩 구분되고 클릭점과 끝의 픽셀이 유지되어야 합니다. 라임 대시는 분리된 꼬리, 소다 프레임은 테두리, 블루 핀은 둥근 끝이 움직이며 표면을 가로지르는 빛은 없습니다.
-- 모양 목록 확인 방법 — `python test_visible_shapes.py`의 기대 결과는 `109 menus, 6 curated, 5 legacy`입니다. `python build.py` 실행 후 미리보기에서 젤리 베리에는 기본·라임 대시·소다 프레임·블루 핀이, 무지개 흐름에는 기본·굵은·스티커가 이 순서로 보입니다. 치즈냥·시바·티라노·푸딩도 `build.py`의 `MENU_ORDER`를 따릅니다. 그 외 테마는 기본 전용 또는 공통 6개입니다. `schemes.json`의 `extra_shapes`는 분류와 원화가 일치해야 합니다. Windows 연결을 이전에 설치한 경우 시안 페이지의 연결 설정을 한 번 다시 실행합니다. 로컬 등록은 빌드 후 `./install.ps1 -Install -Scheme jellyberry -Shape limedash`처럼 테마를 지정합니다. 과거 모양 5개의 파일은 기존 주소를 위해 유지하며, 웹에서 예전 설정을 불러오면 기본 모양을 사용합니다.
+- 모양 목록 확인 방법 — `python test_visible_shapes.py`의 기대 결과는 `111 menus, 8 curated, 5 legacy`입니다. `python build.py` 실행 후 미리보기에서 젤리 베리에는 기본·스티커·화살촉·굵은·물방울·조약돌·라임 대시·소다 프레임·블루 핀이, 무지개 흐름에는 기본·굵은·스티커가 이 순서로 보입니다. 수박 드롭은 기본·라임 대시, 오팔 카이트는 기본·소다 프레임입니다. 치즈냥·시바·티라노·푸딩도 `build.py`의 `MENU_ORDER`를 따릅니다. 그 외 테마는 기본 전용 또는 공통 6개입니다. `schemes.json`의 `extra_shapes`는 분류와 원화가 일치해야 합니다. Windows 연결을 이전에 설치한 경우 시안 페이지의 연결 설정을 한 번 다시 실행합니다. 로컬 등록은 빌드 후 `./install.ps1 -Install -Scheme jellyberry -Shape limedash`처럼 테마를 지정합니다. 과거 모양 5개의 파일은 기존 주소를 위해 유지하며, 웹에서 예전 설정을 불러오면 기본 모양을 사용합니다.
 - 글로시 캔디 동작 확인 방법 — `win-cursor`에서 `python test_glossycandy.py`를 실행하면 `57 ANI, 187 combinations`가 표시됩니다. `python build.py`로 만든 미리보기에서 글로시 캔디를 선택하면 17개 역할이 1초마다 반복됩니다. 비교 시안에서 재제작한 파일은 `pic/glossycandy/`에 있습니다.
 - 구성표는 레지스트리 `HKCU\Control Panel\Cursors\Schemes` 에 값 하나로 저장되고, 17칸 경로를 정해진 순서로 쉼표로 이은 형식임
 - .ps1 은 한글 때문에 UTF-8 BOM 으로 저장해야 함 (Windows PowerShell 5.1 은 BOM 없으면 ANSI 로 읽음). 반대로 cursors.bat 과 setup.ps1 은 영문만 씀 (cmd 와 `irm` 이 코드페이지를 잘못 고를 수 있음)

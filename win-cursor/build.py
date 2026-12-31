@@ -303,7 +303,7 @@ def hue_kind(s: dict) -> str | None:
     """구성표의 색조 막대 종류. 고화질은 하나다 — 256 판을 면적 평균으로 줄이면 파랑 끝 비트 표식이 안 산다.
     화살표를 든 펫 결 · 그림 결(cursor)만 둘이다 — 화살표 칸을 따로 그린 마스크로 줄인 뒤에 비트를 박는다(hdpet.rgba_bytes)"""
     # 완성된 단일 소재 ANI에는 동물과 기호를 가르는 비트 표식이 없다.
-    if s["id"] == "jellyberry":
+    if s["id"] in {"jellyberry", "melondrop", "opalkite"}:
         return None
     if s.get("hd"):
         return "both" if getattr(hdlib.STYLES.get(s["hd"]), "cursor", False) else None
@@ -483,7 +483,9 @@ def tab_pic(shape: str | None) -> bytes:
 
 # 메뉴 순서만 정한다. drawn() 및 dist/data 에는 호환용 모양도 계속 내보낸다.
 MENU_ORDER = {
-    "jellyberry": ("classic", "limedash", "sodaframe", "bluepin"),
+    "melondrop": ("classic", "limedash"),
+    "opalkite": ("classic", "sodaframe"),
+    "jellyberry": ("classic", "cutout", "dart", "chunky", "drop", "pebble", "limedash", "sodaframe", "bluepin"),
     "rainbowflow": ("classic", "chunky", "cutout"),
     "cheesecatanim": ("classic", "dart", "pebble"),
     "shibapic": ("classic", "cutout", "drop"),

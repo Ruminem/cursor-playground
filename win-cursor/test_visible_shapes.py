@@ -11,7 +11,9 @@ def check():
     extra = {"sodaframe", "limedash", "bluepin"}
     assert set(build.SCOPED) == extra
     selected = {
-        "jellyberry": ["classic", "limedash", "sodaframe", "bluepin"],
+        "melondrop": ["classic", "limedash"],
+        "opalkite": ["classic", "sodaframe"],
+        "jellyberry": public + ["limedash", "sodaframe", "bluepin"],
         "rainbowflow": ["classic", "chunky", "cutout"],
         "cheesecatanim": ["classic", "dart", "pebble"],
         "shibapic": ["classic", "cutout", "drop"],
@@ -27,8 +29,15 @@ def check():
             assert (sid in build.drawn(key)) == (key == "classic" or sid not in build.CLASSIC_ONLY)
         assert all(sid in build.drawn(key) for key in offered)
     for key in extra:
-        assert build.drawn(key) == ["jellyberry"]
+        owners = {"limedash": ["melondrop"], "sodaframe": ["opalkite"]}
+        assert build.drawn(key) == ["jellyberry"] + owners.get(key, [])
         assert build.hdmini.shaped_cells("jellyberry@" + key) == ["arrow", "busy", "help", "person"]
+    for sid, key in (("melondrop", "limedash"), ("opalkite", "sodaframe")):
+        assert build.hue_kind(next(s for s in build.SCHEMES if s["id"] == sid)) is None
+        for shape in public + sorted(legacy) + [key]:
+            for role, _, _ in build.ROLES + build.EXTRA:
+                if shape == "classic" or role in {"arrow", "busy", "help", "person"}:
+                    assert build.final_motion(sid, role, build.shape_of(shape)), (sid, shape, role)
     for sid in ("glossycandy", "jellyberry"):
         assert build.hue_kind(next(s for s in build.SCHEMES if s["id"] == sid)) == (None if sid == "jellyberry" else "both")
         for key in public + sorted(legacy):
