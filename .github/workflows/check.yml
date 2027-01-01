@@ -86,6 +86,36 @@ jobs:
         working-directory: win-cursor
         run: python test_ocean_motion.py
 
+      # 실제 브라우저 전환 검증은 냥이 네이티브/시안 관련 PR에서만 실행한다.
+      - name: Detect native cat preview changes
+        if: github.event_name == 'pull_request'
+        id: cat-browser
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --depth=1 origin $env:BASE_SHA
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $changed = git diff --name-only $env:BASE_SHA HEAD
+          if ($changed -match '^win-cursor/(ocean-motion/cat-native/|build\.py$|preview\.tpl\.html$|test_cat_)') {
+            'run=true' >> $env:GITHUB_OUTPUT
+          }
+      - name: Install isolated browser test runtime
+        if: steps.cat-browser.outputs.run == 'true'
+        run: |
+          python -m pip install playwright==1.60.0
+          python -m playwright install chromium --only-shell
+      - name: Cat native preview and Mousecape browser smoke test
+        if: steps.cat-browser.outputs.run == 'true'
+        working-directory: win-cursor
+        run: python test_cat_browser.py
+      - uses: actions/upload-artifact@v7
+        if: steps.cat-browser.outputs.run == 'true' && always()
+        with:
+          name: cat-browser-visual-qa
+          path: win-cursor/test_cat_browser_artifacts
+          if-no-files-found: ignore
+
   shard:
     needs: plan
     if: needs.plan.outputs.shards != '[]'

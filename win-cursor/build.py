@@ -38,6 +38,8 @@ from make_cur import SIZES, curs_to_ani, pngs_to_cur
 HERE = Path(__file__).parent
 OCEAN = HERE / "ocean-motion"
 OCEAN_SIDS = frozenset("bukanganim catsharkanim crabanim dolphinanim molaanim octopusanim otteranim pufferanim shrimpanim whalesharkanim".split())
+CAT_NATIVE = OCEAN / "cat-native"
+CAT_SIDS = frozenset("blackcatanim cheesecatanim mackerelcatanim norwegiancatanim whitecatanim tuxedocatanim calicocatanim siamesecatanim russianbluecatanim munchkincatanim".split())
 STENCILS = HERE / ".stencils.pkl"   # 매끈한 모양의 스텐실. 빌드가 먼저 구워 두고 워커들이 읽어 나눠 쓴다
 
 # 구성표 목록은 schemes.json 한 곳에 둔다 (install.ps1, handler.ps1 도 같은 파일을 읽음)
@@ -213,6 +215,12 @@ def _hashes() -> tuple[dict, dict, str]:
     for sid in sorted(OCEAN_SIDS):
         sources = [ocean_motion(sid, rid) for rid, _, _ in ROLES + EXTRA]
         art[sid] = _sha(art[sid], ocean_code, *(source.read_bytes() for source in sources))
+    # Cat native inputs affect only these ten schemes, even when other themes share
+    # the original procedural high-definition drawing code.
+    legacy_cat_art = {sid: art[sid] for sid in CAT_SIDS}
+    cat_code = _dump(_reach(tree, {"build_cat_hd", "cat_bit", "cat_hi"}))
+    for sid in sorted(CAT_SIDS):
+        art[sid] = _sha(art[sid], cat_code, *(cat_motion(sid, rid).read_bytes() for rid, _, _ in ROLES + EXTRA))
     # 펫 결의 모양 탭은 화살표 하나만 그 모양으로 굽는다(build_hd_shape). 펫 재료 + 그 모양 줄만 든 smooth.py + 굽는 코드 —
     # build_one 쪽 코드(code)는 안 넣는다. 넣으면 기존 구성표 코드를 고칠 때마다 흰냥이 모양 화살표를 다시 굽는다
     shaped = _dump(_reach(tree, {"build_hd_shape", "hd_bit"}))
@@ -222,7 +230,7 @@ def _hashes() -> tuple[dict, dict, str]:
     fxshape = _sha(*(dumped(HERE / n) for n in ("hdshape.py", "hdpet/__init__.py")),
                    dumped(HERE / "smooth.py", "cutout"))
     keys = {f"{shp['id']}/{sid}": (art[sid] if shape_of(shp["id"]) is None
-                                   else _sha(art[sid], shp["id"], shaped,
+                                   else _sha(legacy_cat_art.get(sid, art[sid]), shp["id"], shaped,
                                              dumped(HERE / "smooth.py", shp["id"]),
                                              *([fxshape] if hdshape.fx(HD[sid]) else []),
                                              *([mini] if HD[sid] in hdpet.PETS else []),
@@ -234,7 +242,8 @@ def _hashes() -> tuple[dict, dict, str]:
     # data 파일을 나누고 쓰는 코드(부모가 돌린다)도 넣는다 — 빠졌을 때는 split_data 를 고쳐도 data 가 옛 꼴로 남았다
     writer = _dump(_reach(tree, {"write_data", "data_missing"}))
     for shp in SHAPES:
-        marks[f"*data/{shp['id']}"] = _sha(writer, *(keys[f"{shp['id']}/{sid}"] for sid in drawn(shp["id"])))
+        marks[f"*data/{shp['id']}"] = _sha(writer, *(keys[f"{shp['id']}/{sid}"] for sid in drawn(shp["id"])),
+                                             *(art[sid] for sid in sorted(CAT_SIDS) if shp["id"] != SHAPES[0]["id"] and sid in drawn(shp["id"])))
     # 버전 표시를 해시에 넣는다 — 커밋이 바뀌면 그림이 그대로여도 페이지를 다시 만들어야 한다.
     # 페이지를 짜는 코드와 모양 탭 이름(shapes.json)도 — 빠졌을 때는 커밋 전에 build() 를 고쳐 돌려도 페이지가 그대로였다
     return keys, marks, _sha(*keys.values(), (HERE / "preview.tpl.html").read_bytes(), version(),
@@ -538,6 +547,11 @@ def build() -> str:
                 entry = ocean_bit(blob, rid, HD_PX)
                 png, (cx, cy) = ani_frames(blob)[0][32]
                 uri, where = uri_of(png), f"ocean-motion/{sid}/{rid}.ani"
+            elif sid in CAT_SIDS:
+                blob = cat_motion(sid, rid).read_bytes()
+                entry = cat_bit(blob, rid)
+                png, (cx, cy) = ani_frames(blob)[0][32]
+                uri, where = uri_of(png), f"dist/{sid}/{rid}.ani"
             elif sid in HD:                             # 고화질은 build_hd 가 먼저 구워 둔 dist 에서 뜬다
                 entry = hd_bit(sid, rid)
                 png, (cx, cy) = ani_frames((HERE / "dist" / sid / f"{rid}.ani").read_bytes())[0][32]
@@ -755,6 +769,21 @@ def build_ocean_hd(job: tuple[str, str]) -> int:
     return 1
 
 
+def cat_motion(sid: str, rid: str) -> Path:
+    source = CAT_NATIVE / sid / f"{rid}.ani"
+    if sid not in CAT_SIDS or not source.is_file():
+        raise FileNotFoundError(source)
+    return source
+
+
+def build_cat_hd(job: tuple[str, str]) -> int:
+    sid, rid = job
+    out = HERE / "dist" / sid
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{rid}.ani").write_bytes(cat_motion(sid, rid).read_bytes())
+    return 1
+
+
 def final_motion(sid: str, rid: str, shape: str | None = None) -> Path | None:
     """승인된 그림 결 원화의 네이티브 내보내기. 미리보기와 설치가 같은 파일에서 나온다."""
     pic = hdpic.PICS.get(HD[sid])
@@ -824,7 +853,7 @@ def build_hd_cell(unit: list) -> int:
     shaped_cells 가 아니라 cells 를 본다). 이 함수는 일감 해시에 안 든다 — build_hd_shape 의 칸 고르는 법이 바뀌면 같이 볼 것"""
     shape, sid, rid = unit
     if not shape:
-        return (build_ocean_hd if sid in OCEAN_SIDS else build_hd)((sid, rid))
+        return (build_ocean_hd if sid in OCEAN_SIDS else build_cat_hd if sid in CAT_SIDS else build_hd)((sid, rid))
     real = hdmini.shaped_cells
     hdmini.shaped_cells = lambda style: [rid]
     try:
@@ -927,6 +956,49 @@ def ocean_bit(blob: bytes, rid: str, side: int = 32) -> list:
     fallback = next(f for r, _, f in ROLES + EXTRA if r == rid)
     return [uri, hx, hy, fallback, ticks[0] * 1000 / 60,
             max(x for x, _ in ink) + 1, max(y for _, y in ink) + 1, len(frames), box, ticks]
+
+
+def cat_bit(blob: bytes, rid: str) -> list:
+    frames = ani_frames(blob)
+    assert len(frames) == 48 and all(set(f) == {32, 64} for f in frames)
+    ticks = motion_rates(blob, len(frames))
+    assert sum(ticks) == 120
+    uri, box = strip([flat_motion_png(f[64][0]) for f in frames], rid == "arrow")
+    # Fractional compatibility metadata plus exact per-native-size values in cat_hi.
+    hx, hy = (next((p / 8 for p in range(256) if all(p * z // 256 == f[1][axis] for z, f in frames[0].items())),
+                   frames[0][32][1][axis]) for axis in (0, 1))
+    n, raw = _scanlines(flat_motion_png(frames[0][32][0]))
+    ink = [(x, y) for y in range(n) for x in range(n) if raw[y * (n * 4 + 1) + 1 + x * 4 + 3] > 8]
+    fallback = next(f for r, _, f in ROLES + EXTRA if r == rid)
+    return [uri, hx, hy, fallback, ticks[0] * 1000 / 60,
+            max(x for x, _ in ink) + 1, max(y for _, y in ink) + 1, len(frames), box, ticks]
+
+
+def cat_has_shape(sid: str, rid: str, shape: str | None) -> bool:
+    # Keep the original alternate arrow and other shape-specific roles. Only
+    # unchanged roles inherit the approved classic native animation.
+    return bool(shape and (HERE / "dist" / shape / sid / f"{rid}.ani").exists())
+
+
+def shaped_entry(sid: str, rid: str, shape: str) -> list:
+    if sid in CAT_SIDS and not cat_has_shape(sid, rid, shape):
+        return cat_bit(cat_motion(sid, rid).read_bytes(), rid)
+    return hd_bit(sid, rid, shape)
+
+
+def cat_hi(sid: str, shape: str | None = None) -> dict:
+    data, native = {}, {}
+    for rid, _, _ in ROLES + EXTRA:
+        if cat_has_shape(sid, rid, shape):
+            source = HERE / "dist" / shape / sid / f"{rid}.ani"
+            frames = ani_frames(source.read_bytes())
+            data[rid] = strip([f[HD_HI][0] for f in frames[::HD_STEP]], rid == "arrow")[0]
+        else:
+            frames = ani_frames(cat_motion(sid, rid).read_bytes())
+            data[rid] = strip([flat_motion_png(f[64][0]) for f in frames], rid == "arrow")[0]
+            native[rid] = [strip([flat_motion_png(f[32][0]) for f in frames])[0],
+                           *frames[0][32][1], *frames[0][64][1]]
+    return {"px": 64, "step": 1, "data": data, "native": native}
 
 
 def hd_bit(sid: str, rid: str, shape: str | None = None) -> list:
@@ -1036,6 +1108,17 @@ def write_hi(root: Path, shape_id: str, sids) -> set[str]:
         names.add(f.name)
         shape = None if shape_id == SHAPES[0]["id"] else shape_id
         srcs = [p for p in (HERE / "dist" / sid, HERE / "dist" / shape / sid if shape else None) if p and p.is_dir()]
+        if sid in CAT_SIDS:
+            # Native strips are 32/64 px, never fabricated 128 px source artwork.
+            # The separate native map is lazy-loaded with this scheme only.
+            newest = max(a.stat().st_mtime for p in [CAT_NATIVE / sid, *srcs] for a in p.glob("*.ani"))
+            cathead = '{"px":64,"step":1,'
+            if f.exists() and f.stat().st_mtime >= newest:
+                with f.open(encoding="utf-8") as fh:
+                    if fh.read(len(cathead)) == cathead:
+                        continue
+            f.write_text(json.dumps(cat_hi(sid, shape), separators=(",", ":")), encoding="utf-8", newline="\n")
+            continue
         if sid in OCEAN_SIDS:
             srcs = [OCEAN / sid]
         newest = max(a.stat().st_mtime for p in srcs for a in p.glob("*.ani"))
@@ -1221,7 +1304,10 @@ if __name__ == "__main__":
             unhi = {sid for sid in sids if sid in HD and not (data_dir(shp["id"]) / f"{sid}.hd.json").exists()}
             if not base and (was.get(mark) != marks[mark] or not (data_dir(shp["id"]) / "index.json").exists() or unhi):
                 missing = data_missing(shp["id"])
-                fresh = set(sids) if missing is None else (changed | missing | unhi) & set(sids)
+                # Native classic roles change shape-page data but not the old shape
+                # files themselves. Recompute only cats' preview pieces when data is stale.
+                native_fresh = CAT_SIDS if was.get(mark) != marks[mark] else set()
+                fresh = set(sids) if missing is None else (changed | missing | unhi | native_fresh) & set(sids)
                 if fresh:
                     pieces[shp["id"]] = {}
                 elif plan:
@@ -1298,7 +1384,7 @@ if __name__ == "__main__":
         hd_cost = lambda j: hdlib.frames(HD[j[0]], j[1])[0]
         hd_jobs.sort(key=hd_cost, reverse=True)
         t_sub = time.time()
-        hd_futs = {pool.submit(timed, build_ocean_hd if j[0] in OCEAN_SIDS else build_hd, j): j for j in hd_jobs}
+        hd_futs = {pool.submit(timed, build_ocean_hd if j[0] in OCEAN_SIDS else build_cat_hd if j[0] in CAT_SIDS else build_hd, j): j for j in hd_jobs}
         shape_cost = lambda j: sum(hdlib.frames(f"{HD[j[1]]}@{j[0]}", r)[0] for r in hdmini.shaped_cells(f"{HD[j[1]]}@{j[0]}"))
         shape_futs = {pool.submit(timed, build_hd_shape, j): j for j in hd_shape_jobs}
         jobs = {pool.submit(timed, build_ocean_one if j[1] in OCEAN_SIDS else build_one, j): j for j in jobs_of}
@@ -1331,7 +1417,7 @@ if __name__ == "__main__":
             if not sids or shape_id not in pieces:
                 continue
             for sid in sids:
-                pieces[shape_id][sid] = {rid: hd_bit(sid, rid, shape_id) for rid, _, _ in ROLES + EXTRA}
+                pieces[shape_id][sid] = {rid: shaped_entry(sid, rid, shape_id) for rid, _, _ in ROLES + EXTRA}
             if shape_id not in left:
                 write_data(shape_id, pieces.pop(shape_id))
                 held["wrote"].add(shape_id)

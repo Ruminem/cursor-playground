@@ -1,0 +1,132 @@
+"""PR-only synthetic browser smoke test using the production build/template.
+No user's browser/session is accessed. Output is an isolated local fixture."""
+import os
+import http.server
+import threading
+import tempfile
+import shutil
+import json
+import plistlib
+import struct
+import zlib
+from pathlib import Path
+import build
+from playwright.sync_api import sync_playwright
+
+def native_sheet(png):
+    w,h=struct.unpack_from(">II",png,16)
+    assert png[24:29]==bytes((8,6,0,0,0)), (w,h,png[24:29])
+    _,scan=build._scanlines(png)
+    span=w*4; prior=bytearray(span); rgba=[]
+    for i in range(0,len(scan),span+1):
+        mode,row=scan[i],bytearray(scan[i+1:i+span+1])
+        for x,v in enumerate(row):
+            a=row[x-4] if x>=4 else 0;b=prior[x];c=prior[x-4] if x>=4 else 0
+            if mode==0:d=0
+            elif mode==1:d=a
+            elif mode==2:d=b
+            elif mode==3:d=(a+b)//2
+            else:
+                assert mode==4
+                p=a+b-c;da,db,dc=abs(p-a),abs(p-b),abs(p-c)
+                d=a if da<=db and da<=dc else b if db<=dc else c
+            row[x]=(v+d)&255
+        rgba.append(bytes(row));prior=row
+    return w,h,b''.join(rgba)
+
+def check_cape(path,sid):
+    data=plistlib.loads(path.read_bytes())
+    mac=json.loads((build.HERE/'mac.json').read_text(encoding='utf-8'))
+    for rid,names in mac.items():
+        blob=build.cat_motion(sid,rid).read_bytes()
+        frames=build.ani_frames(blob);ticks=build.motion_rates(blob,len(frames))
+        idx=[];j=0;cum=0
+        for i in range(24):
+            while j<len(ticks)-1 and (cum+ticks[j])*24<=i*sum(ticks):cum+=ticks[j];j+=1
+            idx.append(j)
+        for n in names:
+            v=data['Cursors'][n]
+            assert v['FrameCount']==24 and abs(v['FrameDuration']*v['FrameCount']-2)<1e-6
+            assert [v['HotSpotX'],v['HotSpotY']]==list(frames[0][32][1])
+            for size,rep in zip((32,64),v['Representations']):
+                w,h,pixels=native_sheet(rep);assert (w,h)==(size,size*24)
+                # Mousecape canvas conversion may round translucent RGB; opaque
+                # pixels must be exact, including all functional glyphs.
+                for i,j in enumerate(idx):
+                    _,raw=build._scanlines(build.flat_motion_png(frames[j][size][0]))
+                    expected=b''.join(raw[y*(size*4+1)+1:(y+1)*(size*4+1)] for y in range(size))
+                    actual=pixels[i*size*size*4:(i+1)*size*size*4]
+                    assert len(actual)==len(expected)
+                    for k in range(0,len(actual),4):
+                        assert actual[k+3]==expected[k+3]
+                        if expected[k+3]==255:assert actual[k:k+4]==expected[k:k+4]
+
+def wait_sprite(page,sid,px):
+    page.wait_for_function(r"""({sid,px})=>{
+      const e=document.querySelector('.card.s-'+sid+'.c-arrow .sprite');
+      if(!e)return false;
+      const bg=getComputedStyle(e).backgroundImage;
+      const m=bg.match(/^url\(["']?(.*?)["']?\)$/);if(!m)return false;
+      if(!window.testWidths) window.testWidths={};
+      if(!(m[1] in window.testWidths)){
+        window.testWidths[m[1]]=0; const img=new Image;
+        img.onload=()=>window.testWidths[m[1]]=img.naturalWidth;img.src=m[1];
+      }
+      return window.testWidths[m[1]]===px;
+    }""",arg={"sid":sid,"px":px},timeout=30000)
+
+def choose(page,sid):
+    quick=page.locator('#cp-quick-theme')
+    if quick.is_visible() and quick.is_enabled():quick.select_option(sid)
+    else:page.locator('[data-pick="'+sid+'"]:visible').first.click()
+    page.wait_for_function("(sid)=>document.querySelector('#app').getAttribute('data-scheme')===sid",arg=sid)
+
+def size(page,px):page.locator('[data-size="'+str(px)+'"]:visible').first.click()
+
+def run():
+    # Test existing actual build() with ten changed schemes; full production
+    # build/test_mac covers all themes and every legacy shape separately.
+    build.SCHEMES=[s for s in build.SCHEMES if s['id'] in build.CAT_SIDS]
+    build.START='cheesecatanim'
+    for sid in build.CAT_SIDS:
+        for rid,_,_ in build.ROLES+build.EXTRA:build.build_cat_hd((sid,rid))
+    (build.HERE/'preview.html').write_text(build.build(),encoding='utf-8')
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self,*a,**kw):super().__init__(*a,directory=str(build.HERE),**kw)
+        def log_message(self,*a):pass
+    with http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler) as server, tempfile.TemporaryDirectory() as td:
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        url=f'http://127.0.0.1:{server.server_port}/preview.html'
+        err=[]
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(headless=True, executable_path=os.environ.get("CP_TEST_CHROME"))
+            page=browser.new_page(viewport={'width':1440,'height':960},accept_downloads=True)
+            page.on('pageerror',lambda e:err.append(str(e)))
+            page.goto(url,wait_until='domcontentloaded')
+            for sid in sorted(build.CAT_SIDS):
+                choose(page,sid);size(page,32);wait_sprite(page,sid,32)
+                size(page,64);wait_sprite(page,sid,64)
+                assert page.locator('.card.s-'+sid).count()==17
+                print(sid,"actual 17-card browser / native32 and64",flush=True)
+            choose(page,'cheesecatanim');size(page,32);wait_sprite(page,'cheesecatanim',32)
+            shots=build.HERE/'test_cat_browser_artifacts';shots.mkdir(exist_ok=True)
+            page.screenshot(path=str(shots/'desktop-light-32.png'))
+            page.locator('#theme-btn').click();assert page.locator('html').get_attribute('data-theme')=='dark'
+            size(page,64);wait_sprite(page,'cheesecatanim',64)
+            page.screenshot(path=str(shots/'desktop-dark-64.png'))
+            with page.expect_download(timeout=60000) as event:
+                page.evaluate('window.cpCape()')
+            cape=Path(td)/'cheese.cape';event.value.save_as(str(cape));check_cape(cape,'cheesecatanim')
+            print('Actual browser Mousecape: all mapped roles, 24 sampled source frames/2 seconds, hotspots and opaque pixels exact',flush=True)
+            mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=2)
+            mobile.on('pageerror',lambda e:err.append(str(e)))
+            mobile.goto(url,wait_until='domcontentloaded');choose(mobile,'russianbluecatanim')
+            size(mobile,32);wait_sprite(mobile,'russianbluecatanim',32)
+            mobile.screenshot(path=str(shots/'mobile-light-32.png'))
+            mobile.locator('#theme-btn').click();size(mobile,64);wait_sprite(mobile,'russianbluecatanim',64)
+            mobile.screenshot(path=str(shots/'mobile-dark-64.png'))
+            assert not err,err
+            print('PASS: desktop/mobile light/dark, all 10 cats, native32/64 preview and browser .cape.',flush=True)
+            browser.close()
+        server.shutdown()
+if __name__=='__main__':run()
