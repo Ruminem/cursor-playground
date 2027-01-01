@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 — 2027-01-02
+
+- Cats: replace the classic motion set for ten cats (170 roles), with 48 timed frames per two-second loop and exact 32/64-pixel previews and hotspots. Existing alternate arrow/shape variants and other themes remain available.
+- 냥이 10종 170역할의 기본 모션을 2초 48프레임으로 교체. 32/64px 실제 원화와 클릭 지점을 보존하고 기존 다른 모양·테마는 유지. 일반 Mousecape 호환 파일은 기존대로 최대 24프레임을 사용.
+
 ## 1.4.1 — 2027-01-01
 
 - Sea life: replace the ten animated schemes with 170 approved native role animations. Each contains 24 frames; the approved crab and sunfish default motions are kept. All existing unrelated schemes and shapes are retained.

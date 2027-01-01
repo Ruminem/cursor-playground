@@ -32,3 +32,5 @@ def main():
     print("PASS: 170 approved role files.")
 if __name__ == "__main__":
     main()
+    import test_cat_motion
+    test_cat_motion.main()
