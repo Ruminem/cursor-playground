@@ -86,11 +86,22 @@ def size(page,px):page.locator('[data-size="'+str(px)+'"]:visible').first.click(
 def run():
     # Test existing actual build() with ten changed schemes; full production
     # build/test_mac covers all themes and every legacy shape separately.
-    build.SCHEMES=[s for s in build.SCHEMES if s['id'] in build.CAT_SIDS]
+    # Keep one actual non-cat menu to test switching away and back.
+    other="goldenanim"
+    build.SCHEMES=[s for s in build.SCHEMES if s['id'] in build.CAT_SIDS or s['id']==other]
     build.START='cheesecatanim'
     for sid in build.CAT_SIDS:
         for rid,_,_ in build.ROLES+build.EXTRA:build.build_cat_hd((sid,rid))
     (build.HERE/'preview.html').write_text(build.build(),encoding='utf-8')
+    shape=build.shape_of("dart")
+    parts={rid:build.data_bit(other,rid,shape,{}) for rid,_,_ in build.ROLES+build.EXTRA}
+    alt_root=build.HERE/"data"/"dart"
+    # Test fixture from actual alternate art; old cat arrow must never replace the
+    # borrowed classic object. A distinct hamster arrow stands in for old cat art.
+    build.write_split("dart",{"data":{other:parts}})
+    arrows=json.loads((alt_root/"arrows.json").read_text())
+    arrows["data"]["cheesecatanim"]=arrows["data"][other]
+    (alt_root/"arrows.json").write_text(json.dumps(arrows))
     class Handler(http.server.SimpleHTTPRequestHandler):
         def __init__(self,*a,**kw):super().__init__(*a,directory=str(build.HERE),**kw)
         def log_message(self,*a):pass
@@ -100,33 +111,90 @@ def run():
         err=[]
         with sync_playwright() as pw:
             browser=pw.chromium.launch(headless=True, executable_path=os.environ.get("CP_TEST_CHROME"))
-            page=browser.new_page(viewport={'width':1440,'height':960},accept_downloads=True)
+            page=browser.new_page(viewport={'width':1440,'height':960},accept_downloads=True,user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36')
             page.on('pageerror',lambda e:err.append(str(e)))
-            page.goto(url,wait_until='domcontentloaded')
+            page.add_init_script("Object.defineProperty(navigator,'platform',{get:()=>'MacIntel'});localStorage.setItem('scheme','cheesecatanim'); localStorage.setItem('cp-shape','pebble');localStorage.setItem('cp-hue','120');localStorage.setItem('cp-tint','240')")
+            page.goto(url+"?shape=dart",wait_until='domcontentloaded')
+            assert page.locator("html").evaluate("(e)=>e.classList.contains('not-win')")
+            assert page.evaluate("cpShape()") == "classic"
+            assert page.evaluate("localStorage.getItem('cp-shape')") == "classic"
             for sid in sorted(build.CAT_SIDS):
                 choose(page,sid);size(page,32);wait_sprite(page,sid,32)
                 size(page,64);wait_sprite(page,sid,64)
                 assert page.locator('.card.s-'+sid).count()==17
+                assert page.locator('[data-shape]:visible').count()==1
+                assert page.locator('[data-shape="classic"]').get_attribute("aria-selected")=="true"
+                for old in ("dart","pebble","cutout","chunky","drop"):
+                    page.evaluate("(old)=>cpSetShape(old)", old)
+                    assert page.evaluate("(sid)=>cpShapeFor(sid)",sid)=="classic"
+                assert page.evaluate("(sid)=>cpUrl(sid).split('/').at(-1)",sid)=="0"
+                assert page.evaluate("(sid)=>cpHue(sid)",sid)==0
+                assert page.locator("#hue-unavailable").is_visible()
+                assert page.locator("#hue").is_disabled() and page.locator("#tint").is_disabled()
+                assert page.locator(".cp-colors .huebar:visible").count()==0
+                assert page.evaluate("(sid)=>{document.querySelector('#sched select').value=sid;return cpScheduleSpec().split('/').some(x=>x.endsWith('-'+sid+'-0'))}",sid)
+                assert page.locator(".card.s-"+sid+" .sprite").first.evaluate("(e)=>getComputedStyle(e).filter")=="none"
+                assert page.evaluate("cpHue()")==120 and page.evaluate("cpCurTint()")==240
+
                 print(sid,"actual 17-card browser / native32 and64",flush=True)
             choose(page,'cheesecatanim');size(page,32);wait_sprite(page,'cheesecatanim',32)
+            # Explicitly try another theme's real alternate shape, then return to
+            # the cats. Its alternate arrows.json includes an old cat thumbnail.
+            thumb=page.locator('[data-pick="cheesecatanim"] .thumb')
+            page.wait_for_function("()=>getComputedStyle(document.querySelector('[data-pick=cheesecatanim] .thumb')).backgroundImage!=='none'")
+            before=thumb.evaluate("(e)=>getComputedStyle(e).backgroundImage")
+            choose(page,other)
+            assert page.locator('[data-shape="dart"]').is_visible()
+            assert page.locator("#hue").is_enabled() and not page.locator("#hue-unavailable").is_visible()
+            assert page.evaluate("(sid)=>cpHue(sid)",other)=="120.240"
+            # Other theme still stores colors, but suppress actual recoloring for this shape transition.
+            page.evaluate("()=>{cpSetHue(0);cpSetCurTint(0)}")
+            with page.expect_response("**/data/dart/arrows.json") as arrow_res:
+                page.locator('[data-shape="dart"]').click()
+            assert arrow_res.value.ok
+            page.wait_for_function("()=>cpShape()==='dart'")
+            page.wait_for_timeout(500)
+            assert thumb.evaluate("(e)=>getComputedStyle(e).backgroundImage")==before
+            choose(page,"cheesecatanim")
+            assert page.evaluate("cpShape()")=="classic"
+            assert page.locator('[data-shape]:visible').count()==1
+            wait_sprite(page,"cheesecatanim",32)
+            page.wait_for_function("()=>document.querySelector('#urlbar-url').textContent===cpUrl('cheesecatanim')")
+            # Imported stale colored/alternate address settings cannot tint or select old art.
+            assert page.evaluate("()=>cpUse({id:'cheesecatanim',shape:'pebble',size:32,hue:120,tint:240,dots:[]})")
+            assert page.evaluate("cpHue('cheesecatanim')")==0 and page.evaluate("cpShape()")=="classic"
             shots=build.HERE/'test_cat_browser_artifacts';shots.mkdir(exist_ok=True)
             page.screenshot(path=str(shots/'desktop-light-32.png'))
             page.locator('#theme-btn').click();assert page.locator('html').get_attribute('data-theme')=='dark'
             size(page,64);wait_sprite(page,'cheesecatanim',64)
             page.screenshot(path=str(shots/'desktop-dark-64.png'))
             with page.expect_download(timeout=60000) as event:
-                page.evaluate('window.cpCape()')
+                page.get_by_role('button',name='맥용 .cape 받기',exact=True).first.click()
             cape=Path(td)/'cheese.cape';event.value.save_as(str(cape));check_cape(cape,'cheesecatanim')
             print('Actual browser Mousecape: all mapped roles, 24 sampled source frames/2 seconds, hotspots and opaque pixels exact',flush=True)
             mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=2)
             mobile.on('pageerror',lambda e:err.append(str(e)))
+            mobile.add_init_script("Object.defineProperty(navigator,'platform',{get:()=>'MacIntel'});Object.defineProperty(navigator,'userAgent',{get:()=>'Mozilla/5.0 (Macintosh)'});localStorage.setItem('scheme','russianbluecatanim');localStorage.setItem('cp-shape','chunky');localStorage.setItem('cp-hue','355');localStorage.setItem('cp-tint','5')")
             mobile.goto(url,wait_until='domcontentloaded');choose(mobile,'russianbluecatanim')
+            assert mobile.evaluate("cpShape()")=="classic"
+            assert mobile.evaluate("cpHue('russianbluecatanim')")==0
+            assert mobile.locator('#hue-unavailable').is_visible()
+            assert mobile.locator('[data-shape]:visible').count()==1
             size(mobile,32);wait_sprite(mobile,'russianbluecatanim',32)
             mobile.screenshot(path=str(shots/'mobile-light-32.png'))
             mobile.locator('#theme-btn').click();size(mobile,64);wait_sprite(mobile,'russianbluecatanim',64)
             mobile.screenshot(path=str(shots/'mobile-dark-64.png'))
             assert not err,err
             print('PASS: desktop/mobile light/dark, all 10 cats, native32/64 preview and browser .cape.',flush=True)
+            # Windows entry path is verified without opening OS protocol or changing user settings.
+            win=browser.new_page(viewport={'width':1280,'height':800},user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36')
+            win.add_init_script("localStorage.setItem('scheme','cheesecatanim');localStorage.setItem('cp-hue','120');localStorage.setItem('cp-tint','240');localStorage.setItem('cp-shape','dart')")
+            win.goto(url,wait_until='domcontentloaded')
+            win.wait_for_function("()=>document.querySelector('#urlbar-url').textContent===cpUrl('cheesecatanim')")
+            assert win.locator('#urlbar-url').inner_text().endswith('/32/0')
+            assert win.locator('#hue-unavailable').is_visible()
+            assert win.get_by_role('button',name='적용',exact=True).first.is_enabled()
+            win.close()
             browser.close()
         server.shutdown()
 if __name__=='__main__':run()

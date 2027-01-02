@@ -301,6 +301,9 @@ HD = {s["id"]: s["hd"] for s in SCHEMES if s.get("hd")}
 # 이펙트 · 애니 20결은 schemes.json 에 표식이 있어도 모양 탭이 있다(화살표만, hdshape) — 그 줄은 고화질 일감 해시라
 # 표식을 떼면 29종을 다시 굽는다. 그래서 표식 대신 여기서 뺀다
 CLASSIC_ONLY = {s["id"] for s in SCHEMES if s.get("classic_only")} - {sid for sid, st in HD.items() if hdshape.fx(st)}
+# 승인된 냥이 모션만 화면에 제공한다. 기존 모양 파일은 다시 만들거나 지우지 않는다.
+# CLASSIC_ONLY 는 빌드 산출물 범위이며, PREVIEW_CLASSIC_ONLY 는 화면/다운로드 선택 범위다.
+PREVIEW_CLASSIC_ONLY = CLASSIC_ONLY | CAT_SIDS
 # 시안 페이지에는 64 판을 두 장에 한 장씩 싣는다(20장 · 장마다 1/15초, 한 바퀴는 커서와 같다).
 # 20장으로도 갤럭시 사용 중 칸 하나가 base64 127KB 다(2026-10-11) — 40장이면 그 두 배쯤
 HD_PX, HD_STEP = 64, 2
@@ -318,6 +321,10 @@ HUE_KINDS = {"해양 생물 · 애니": "char", "숲속 친구들 · 애니": "c
 def hue_kind(s: dict) -> str | None:
     """구성표의 색조 막대 종류. 고화질은 하나다 — 256 판을 면적 평균으로 줄이면 파랑 끝 비트 표식이 안 산다.
     화살표를 든 펫 결 · 그림 결(cursor)만 둘이다 — 화살표 칸을 따로 그린 마스크로 줄인 뒤에 비트를 박는다(hdpet.rgba_bytes)"""
+    # 승인된 고양이 ANI는 기존 렌더러의 색 분리 비트가 없는 완성 RGBA다.
+    # 정확한 동물/기호 레이어가 준비되기 전까지 원본 색상만 제공한다.
+    if s["id"] in CAT_SIDS:
+        return "none"
     # 완성된 단일 소재 ANI에는 동물과 기호를 가르는 비트 표식이 없다.
     if s["id"] in {"jellyberry", "melondrop", "opalkite"}:
         return None
@@ -503,7 +510,6 @@ MENU_ORDER = {
     "opalkite": ("classic", "sodaframe"),
     "jellyberry": ("classic", "cutout", "dart", "chunky", "drop", "pebble", "limedash", "sodaframe", "bluepin"),
     "rainbowflow": ("classic", "chunky", "cutout"),
-    "cheesecatanim": ("classic", "dart", "pebble"),
     "shibapic": ("classic", "cutout", "drop"),
     "trexanim": ("classic", "dart", "chunky"),
     "puddinganim": ("classic", "pebble", "drop"),
@@ -514,7 +520,7 @@ def visible_shapes(sid=None):
     """None은 공통 목록, *은 탭 전체, 테마 ID는 화면에 보일 순서."""
     options = {s["id"]: s for s in SHAPES if not s.get("legacy") and
                (s["id"] not in SCOPED or sid in SCOPED[s["id"]] or sid == "*")}
-    if sid in CLASSIC_ONLY:
+    if sid in PREVIEW_CLASSIC_ONLY:
         return [options["classic"]]
     order = MENU_ORDER.get(sid, tuple(options))
     if order[:1] != ("classic",) or len(order) != len(set(order)) or set(order) - options.keys():
@@ -623,7 +629,7 @@ def build() -> str:
         (HERE / "preview.tpl.html").read_text(encoding="utf-8")
         .replace("/*START*/", json.dumps(START))
         .replace("<!--START_ID-->", START)   # #app 의 처음 구성표. 따옴표 없이 속성에 들어간다
-        .replace("/*CLASSIC_ONLY*/", json.dumps(sorted(CLASSIC_ONLY)))
+        .replace("/*CLASSIC_ONLY*/", json.dumps(sorted(PREVIEW_CLASSIC_ONLY)))
         .replace("/*HD*/", json.dumps({**HD, **{sid: "ocean-motion" for sid in OCEAN_SIDS}}, sort_keys=True))
         .replace("/*HUE_KIND*/", json.dumps({s["id"]: k for s in SCHEMES if (k := hue_kind(s))},
                                             sort_keys=True, separators=(",", ":")))

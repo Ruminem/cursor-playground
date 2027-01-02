@@ -15,11 +15,12 @@ def check():
         "opalkite": ["classic", "sodaframe"],
         "jellyberry": public + ["limedash", "sodaframe", "bluepin"],
         "rainbowflow": ["classic", "chunky", "cutout"],
-        "cheesecatanim": ["classic", "dart", "pebble"],
         "shibapic": ["classic", "cutout", "drop"],
         "trexanim": ["classic", "dart", "chunky"],
         "puddinganim": ["classic", "pebble", "drop"],
     }
+    selected.update({sid: ["classic"] for sid in build.CAT_SIDS})
+    assert build.CAT_SIDS.isdisjoint(build.CLASSIC_ONLY)  # compatibility assets still generated
     for s in build.SCHEMES:
         sid = s["id"]
         offered = [x["id"] for x in build.visible_shapes(sid)]

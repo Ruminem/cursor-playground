@@ -16,6 +16,14 @@ public static class DotLd {
 '@
 
 $fail = 0
+# 색상 분리 원화가 준비되기 전에는 이전 냥이 직접 주소/예약도 원본 적용.
+$cat = @{id='cheesecatanim';category='냥이 · 애니'}
+$dog = @{id='shibapic';category='댕댕이 · 애니'}
+if ((Get-SchemeHue $cat '120.240') -cne '' -or (Get-SchemeHue $cat '120') -cne '' -or
+    $null -ne (Get-Shape 'dart' $cat) -or (Get-SchemeHue $dog '120.240') -cne '120.240' -or
+    $null -ne (Get-SchemeHue $cat '999.240')) {
+    '냥이 원본 색상/모양 보호 실패'; $fail = 1
+}
 # .cur 안 이미지마다 핫스팟 픽셀이 점의 파랑(30,110,255)인지. $want 가 거짓이면 파랗지 않아야 한다 —
 # 점을 안 찍은 커서가 걸리는지까지 봐야 이 검사가 아무것도 안 잡는 검사가 아님을 안다
 function Test-Cur([byte[]]$cur, [string]$what, [bool]$want) {
