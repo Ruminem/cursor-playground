@@ -51,7 +51,7 @@ try {
     $null = New-Item -ItemType Directory -Path $install -Force
     $installed = Join-Path $install 'handler.ps1'
     Export-ExactGitBlob "${oldCommit}:win-cursor/handler.ps1" $installed
-    $blob = (& git -C $repo hash-object $installed).Trim()
+    $blob = (& git -C $repo hash-object --no-filters $installed).Trim()
     Assert ($blob -ceq $oldBlob) "Old installed handler blob mismatch: $blob"
     Assert ((Get-FileHash $installed).Hash -cne (Get-FileHash $current).Hash) 'Expected distinct old/current handler'
     $env:CURSOR_PLAYGROUND_NO_POPUP = '1'
