@@ -89,6 +89,8 @@ try {
         try {
             [IO.File]::WriteAllText($readyFile,([string]$listener.LocalEndpoint.Port))
             while ($true) {
+                # Avoid blocking Stop-Job on a listener with no pending connection.
+                if (-not $listener.Pending()) { Start-Sleep -Milliseconds 30; continue }
                 $client = $listener.AcceptTcpClient()
                 try {
                     $client.ReceiveTimeout = 5000
@@ -268,7 +270,7 @@ Trace-Fake @{op='fixture-entry'}
         }
         $output = & $mockBlock @named *>&1 | Out-String
         Assert (Test-Path $env:CP_CTM_TEST_TRACE) "Mock produced no trace. Args: $($argsForHandler -join ' '); raw output: $output"
-        $trace = @(Get-Content $env:CP_CTM_TEST_TRACE | ForEach-Object { $_ | ConvertFrom-Json })
+        $trace = @(Get-Content $env:CP_CTM_TEST_TRACE -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json })
         Assert ($trace.Count -ge 2 -and $trace[0].op -ceq 'fixture-entry') "Mock never reached real entrypoint. Raw output: $output"
         $trace = @($trace | Where-Object {$_.op -cne 'fixture-entry'})
         Assert (-not ($trace | Where-Object {$_.op -eq 'unexpected-update'})) "Unexpected parser rejection and self-update. Raw output: $output"
@@ -292,11 +294,11 @@ Trace-Fake @{op='fixture-entry'}
     $a = @((Invoke-Mock @('-Url',"cursor-playground://apply/cheesecatanim/$visit/32/m120.0")) | Where-Object {$_.op -eq 'apply'})
     Assert ($a.Count -eq 1 -and $a[0].hue -ceq '') 'Animal-only masked URL must preserve original cat'
     $a = @((Invoke-Mock @('-Apply','cheesecatanim','-Hue','m120.0')) | Where-Object {$_.op -eq 'apply'})
-    Assert ($a.Count -eq 1 -and $a[0].hue -ceq '') 'Animal-only masked scheduled -Apply must preserve original cat'
+    Assert ($a.Count -eq 1 -and $a[0].hue -ceq '' -and $a[0].dots.Count -eq 0) 'Animal-only masked scheduled -Apply without dots must preserve original cat'
     $a = @((Invoke-Mock @('-Url',"cursor-playground://apply/shibapic/$visit/32/120.240/cutout/dot")) | Where-Object {$_.op -eq 'apply'})
     Assert ($a.Count -eq 1 -and $a[0].hue -ceq '120.240' -and $a[0].shape -ceq 'cutout') 'Non-cat URL color/shape regressed'
     $a = @((Invoke-Mock @('-Apply','shibapic','-Hue','120.240','-Shape','cutout')) | Where-Object {$_.op -eq 'apply'})
-    Assert ($a.Count -eq 1 -and $a[0].hue -ceq '120.240' -and $a[0].shape -ceq 'cutout') 'Non-cat scheduled apply regressed'
+    Assert ($a.Count -eq 1 -and $a[0].hue -ceq '120.240' -and $a[0].shape -ceq 'cutout' -and $a[0].dots.Count -eq 0) 'Non-cat scheduled no-dot apply regressed'
     $trace = Invoke-Mock @('-Url',"cursor-playground://apply/shibapic/$visit/32/m120.240/cutout/dot")
     Assert (-not ($trace | Where-Object {$_.op -eq 'apply' -or $_.op -eq 'backup' -or $_.op -eq 'size'})) 'Non-cat accepted mask protocol'
     $trace = Invoke-Mock @('-Url',"cursor-playground://schedule/$visit/7-cheesecatanim-120.240-cutout-dot/8-cheesecatanim-m120.240-dot.arrow.hand/9-shibapic-120.240-cutout")

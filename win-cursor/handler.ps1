@@ -990,7 +990,11 @@ if ($Apply) {
     if (-not $entry) { return }
     # $Shape 는 [string] 파라미터라 같은 이름(대소문자 무시)의 변수에 객체를 넣으면 문자열이 된다
     $shapeEntry = if ($Shape) { Get-Shape $Shape $entry } else { $null }
-    $dots = if ($DotSlots) { Get-DotFiles "dot.$DotSlots" } elseif ($Dot) { @('hand') } else { @() }
+    # An empty array written by an if-expression is unrolled into no output
+    # ($null). Keep valid no-dot scheduled requests distinct from invalid tokens.
+    $dots = @()
+    if ($DotSlots) { $dots = Get-DotFiles "dot.$DotSlots" }
+    elseif ($Dot) { $dots = @('hand') }
     if ($null -eq $dots) { return }
     $hue = Get-SchemeHue $entry $Hue
     if ($null -eq $hue) { return }
