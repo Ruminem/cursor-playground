@@ -315,7 +315,7 @@ Trace-Fake @{op='fixture-entry'}
     $trace = Invoke-Mock @('-Url',"cursor-playground://schedule/$visit/7-cheesecatanim-120.240-cutout-dot/8-cheesecatanim-m120.240-dot.arrow.hand/9-shibapic-120.240-cutout")
     $plan = @($trace | Where-Object {$_.op -eq 'schedule'})
     Assert ($plan.Count -eq 1 -and $plan[0].slots.Count -eq 3) 'Schedule route failed'
-    Assert ($plan[0].slots[0].Hue -ceq '' -and -not $plan[0].slots[0].Shape -and $plan[0].slots[1].Hue -ceq 'm0.240' -and $plan[0].slots[2].Hue -ceq '120.240' -and $plan[0].slots[2].Shape -ceq 'cutout') 'Schedule mask vs legacy routing mismatch'
+    Assert ($plan[0].slots[0].Hue -ceq '' -and $plan[0].slots[0].Shape -ceq '' -and ($plan[0].slots[0].Dots -join ',') -ceq 'hand' -and $plan[0].slots[1].Hue -ceq 'm0.240' -and $plan[0].slots[1].Shape -ceq '' -and ($plan[0].slots[1].Dots -join ',') -ceq 'arrow,hand' -and $plan[0].slots[2].Hue -ceq '120.240' -and $plan[0].slots[2].Shape -ceq 'cutout' -and $plan[0].slots[2].Dots.Count -eq 0) 'Schedule mask vs legacy routing mismatch'
     'Mocked real routing: old URL, old and new -Apply, new m URL, non-cat and schedule: PASS'
 } finally {
     if ($job) { Stop-Job $job -ErrorAction SilentlyContinue; Remove-Job $job -Force -ErrorAction SilentlyContinue }

@@ -1068,7 +1068,7 @@ try {
             $shapeEntry = if ($shapeId) { Get-Shape $shapeId $entry } else { $null }
             $resolvedHue = Get-SchemeHue $entry $hueRaw
             if (-not $entry -or [int]$hour -gt 23 -or $null -eq $resolvedHue -or $null -eq $dots) { Notify "알 수 없는 자동 전환 요청이라 무시함`n$part" -IsError; return }
-            $plan += @{ Hour = [int]$hour; Id = $id; Hue = $resolvedHue; Shape = $(if ($shapeEntry) { $shapeEntry.id }); Dots = $dots; Name = Get-SchemeName $entry $resolvedHue $shapeEntry $dots }
+            $plan += @{ Hour = [int]$hour; Id = $id; Hue = $resolvedHue; Shape = $(if ($shapeEntry) { $shapeEntry.id } else { '' }); Dots = $dots; Name = Get-SchemeName $entry $resolvedHue $shapeEntry $dots }
         }
         Set-Schedule $plan
         Notify "시간대별 자동 전환을 켬.`n`n$((Get-Schedule | ForEach-Object { $_.TaskName } | Sort-Object) -join "`n")"
