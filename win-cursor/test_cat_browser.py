@@ -86,11 +86,22 @@ def size(page,px):page.locator('[data-size="'+str(px)+'"]:visible').first.click(
 def run():
     # Test existing actual build() with ten changed schemes; full production
     # build/test_mac covers all themes and every legacy shape separately.
-    build.SCHEMES=[s for s in build.SCHEMES if s['id'] in build.CAT_SIDS]
+    # Keep one actual non-cat menu to test switching away and back.
+    other="goldenanim"
+    build.SCHEMES=[s for s in build.SCHEMES if s['id'] in build.CAT_SIDS or s['id']==other]
     build.START='cheesecatanim'
     for sid in build.CAT_SIDS:
         for rid,_,_ in build.ROLES+build.EXTRA:build.build_cat_hd((sid,rid))
     (build.HERE/'preview.html').write_text(build.build(),encoding='utf-8')
+    shape=build.shape_of("dart")
+    parts={rid:build.data_bit(other,rid,shape,{}) for rid,_,_ in build.ROLES+build.EXTRA}
+    alt_root=build.HERE/"data"/"dart"
+    # Test fixture from actual alternate art; old cat arrow must never replace the
+    # borrowed classic object. A distinct hamster arrow stands in for old cat art.
+    build.write_split("dart",{"data":{other:parts}})
+    arrows=json.loads((alt_root/"arrows.json").read_text())
+    arrows["data"]["cheesecatanim"]=arrows["data"][other]
+    (alt_root/"arrows.json").write_text(json.dumps(arrows))
     class Handler(http.server.SimpleHTTPRequestHandler):
         def __init__(self,*a,**kw):super().__init__(*a,directory=str(build.HERE),**kw)
         def log_message(self,*a):pass
@@ -102,13 +113,39 @@ def run():
             browser=pw.chromium.launch(headless=True, executable_path=os.environ.get("CP_TEST_CHROME"))
             page=browser.new_page(viewport={'width':1440,'height':960},accept_downloads=True)
             page.on('pageerror',lambda e:err.append(str(e)))
-            page.goto(url,wait_until='domcontentloaded')
+            page.add_init_script("localStorage.setItem('scheme','cheesecatanim'); localStorage.setItem('cp-shape','pebble')")
+            page.goto(url+"?shape=dart",wait_until='domcontentloaded')
+            assert page.evaluate("cpShape()") == "classic"
+            assert page.evaluate("localStorage.getItem('cp-shape')") == "classic"
             for sid in sorted(build.CAT_SIDS):
                 choose(page,sid);size(page,32);wait_sprite(page,sid,32)
                 size(page,64);wait_sprite(page,sid,64)
                 assert page.locator('.card.s-'+sid).count()==17
+                assert page.locator('[data-shape]:visible').count()==1
+                assert page.locator('[data-shape="classic"]').get_attribute("aria-selected")=="true"
+                for old in ("dart","pebble","cutout","chunky","drop"):
+                    page.evaluate("(old)=>cpSetShape(old)", old)
+                    assert page.evaluate("(sid)=>cpShapeFor(sid)",sid)=="classic"
+                assert page.evaluate("(sid)=>cpUrl(sid).split('/').at(-1)",sid)=="0"
                 print(sid,"actual 17-card browser / native32 and64",flush=True)
             choose(page,'cheesecatanim');size(page,32);wait_sprite(page,'cheesecatanim',32)
+            # Explicitly try another theme's real alternate shape, then return to
+            # the cats. Its alternate arrows.json includes an old cat thumbnail.
+            thumb=page.locator('[data-pick="cheesecatanim"] .thumb')
+            page.wait_for_function("()=>getComputedStyle(document.querySelector('[data-pick=cheesecatanim] .thumb')).backgroundImage!=='none'")
+            before=thumb.evaluate("(e)=>getComputedStyle(e).backgroundImage")
+            choose(page,other)
+            assert page.locator('[data-shape="dart"]').is_visible()
+            with page.expect_response("**/data/dart/arrows.json") as arrow_res:
+                page.locator('[data-shape="dart"]').click()
+            assert arrow_res.value.ok
+            page.wait_for_function("()=>cpShape()==='dart'")
+            page.wait_for_timeout(500)
+            assert thumb.evaluate("(e)=>getComputedStyle(e).backgroundImage")==before
+            choose(page,"cheesecatanim")
+            assert page.evaluate("cpShape()")=="classic"
+            assert page.locator('[data-shape]:visible').count()==1
+            wait_sprite(page,"cheesecatanim",32)
             shots=build.HERE/'test_cat_browser_artifacts';shots.mkdir(exist_ok=True)
             page.screenshot(path=str(shots/'desktop-light-32.png'))
             page.locator('#theme-btn').click();assert page.locator('html').get_attribute('data-theme')=='dark'
@@ -120,7 +157,10 @@ def run():
             print('Actual browser Mousecape: all mapped roles, 24 sampled source frames/2 seconds, hotspots and opaque pixels exact',flush=True)
             mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=2)
             mobile.on('pageerror',lambda e:err.append(str(e)))
+            mobile.add_init_script("localStorage.setItem('scheme','russianbluecatanim');localStorage.setItem('cp-shape','chunky')")
             mobile.goto(url,wait_until='domcontentloaded');choose(mobile,'russianbluecatanim')
+            assert mobile.evaluate("cpShape()")=="classic"
+            assert mobile.locator('[data-shape]:visible').count()==1
             size(mobile,32);wait_sprite(mobile,'russianbluecatanim',32)
             mobile.screenshot(path=str(shots/'mobile-light-32.png'))
             mobile.locator('#theme-btn').click();size(mobile,64);wait_sprite(mobile,'russianbluecatanim',64)

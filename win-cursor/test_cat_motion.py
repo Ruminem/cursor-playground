@@ -23,8 +23,8 @@ def main():
     wanted = {build.cat_motion(sid, rid) for sid in build.CAT_SIDS for rid, _, _ in build.ROLES + build.EXTRA}
     assert set(build.CAT_NATIVE.glob("*/*.ani")) == wanted and len(wanted) == 170
     for sid in sorted(build.CAT_SIDS):
-        assert sid not in build.CLASSIC_ONLY and build.visible_shapes(sid)[0]["id"] == "classic"
-        assert len(build.visible_shapes(sid)) > 1
+        assert sid not in build.CLASSIC_ONLY and [s["id"] for s in build.visible_shapes(sid)] == ["classic"]
+        assert sid in build.drawn("dart")  # existing alternate files remain compatible
         for rid, _, _ in build.ROLES + build.EXTRA:
             src = build.cat_motion(sid, rid).read_bytes()
             frames = build.ani_frames(src)
