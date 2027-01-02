@@ -17,9 +17,28 @@ $saved = @{}
 foreach ($key in $envNames) { $saved[$key] = [Environment]::GetEnvironmentVariable($key,'Process') }
 function Assert([bool]$ok,[string]$message) { if (-not $ok) { throw $message } }
 function Invoke-Handler([string]$path,[string[]]$arguments) {
-    $lines = & "$PSHOME\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $path @arguments *>&1
-    Assert ($LASTEXITCODE -eq 0) "handler subprocess failed: $($lines | Out-String)"
-    $lines | Out-String
+    # Real installed-handler subprocess only. Capture stdout/stderr even on
+    # apparent success, and bound its run (the fixture server is loopback).
+    $info = New-Object Diagnostics.ProcessStartInfo
+    $info.FileName = "$PSHOME\powershell.exe"
+    $quoted = foreach ($arg in (@($path) + $arguments)) {
+        Assert ($arg -notmatch '"') 'Unexpected quote in test subprocess argument'
+        '"' + $arg + '"'
+    }
+    $info.Arguments = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File ' + ($quoted -join ' ')
+    $info.UseShellExecute = $false
+    $info.RedirectStandardOutput = $true
+    $info.RedirectStandardError = $true
+    $info.CreateNoWindow = $true
+    $proc = [Diagnostics.Process]::Start($info)
+    try {
+        $stdout = $proc.StandardOutput.ReadToEndAsync()
+        $stderr = $proc.StandardError.ReadToEndAsync()
+        if (-not $proc.WaitForExit(60000)) { $proc.Kill(); throw 'Legacy migration subprocess exceeded 60 seconds' }
+        $lines = $stdout.GetAwaiter().GetResult() + $stderr.GetAwaiter().GetResult()
+        Assert ($proc.ExitCode -eq 0) "handler subprocess failed: $lines"
+        $lines
+    } finally { $proc.Dispose() }
 }
 function Export-ExactGitBlob([string]$spec,[string]$out) {
     # PowerShell 5.1 > rewrites text as UTF-16. Copy Git stdout as raw bytes.
@@ -124,10 +143,10 @@ try {
     Assert (-not (Test-Path (Join-Path $install 'handler.new.ps1'))) 'Temporary update file was not cleaned'
     'Legacy m-URL → exact self-update → same URL parsed by current handler: PASS'
 
-    # Exact current script text, with a fixture-only definition block inserted
-    # immediately before its real entrypoint. All URL/shape/hue parsing,
-    # Get-Scheme, Get-Shape, scheduled -Apply and schedule branching remain real.
-    # The functions that could touch the OS/registry or network are intercepted.
+    # Run the exact current entrypoint in a deterministic same-scope scriptblock.
+    # Replace side-effecting function definitions by AST extent, rather than
+    # appending shadowing definitions to an independent powershell subprocess.
+    # All routing and validation statements remain the original bytes/text.
     $source = [IO.File]::ReadAllText($current)
     $needle = '# 주소로 불렸는데 다른 인자가 섞여 있으면'
     $at = $source.IndexOf($needle,[StringComparison]::Ordinal)
@@ -157,16 +176,103 @@ function Notify($text,[switch]$IsError) { Trace-Fake @{op='notify';error=[bool]$
 function Set-Schedule($slots) { Trace-Fake @{op='schedule';slots=@($slots)} }
 function Get-Schedule { @() }
 function Update-Self($url) { Trace-Fake @{op='unexpected-update';url=$url}; return $false }
+# No actual HTTP, registry, cursor, filesystem installation, scheduler or
+# native execution is permitted in the mock, even if a new route regresses.
+function Get-Http { throw 'Unexpected real HTTP in migration mock' }
+function Start-Get { throw 'Unexpected real HTTP in migration mock' }
+function Receive-Bytes { throw 'Unexpected real HTTP in migration mock' }
+function Start-BoundedGet { throw 'Unexpected real HTTP in migration mock' }
+function Receive-BoundedBytes { throw 'Unexpected real HTTP in migration mock' }
+function Get-CatTintManifest { throw 'Unexpected real CTM1 HTTP in migration mock' }
+function Initialize-CSharp { throw 'Unexpected native compilation in migration mock' }
+function Update-Cursors { throw 'Unexpected real cursor update in migration mock' }
+function Set-SystemCursorSize { throw 'Unexpected real cursor size in migration mock' }
+function Save-State { throw 'Unexpected real registry backup in migration mock' }
+function Read-State { throw 'Unexpected real state read in migration mock' }
+function Restore-State { throw 'Unexpected real registry restore in migration mock' }
+function Install-Scheme { throw 'Unexpected real installation in migration mock' }
+function Get-OurSchemes { throw 'Unexpected real registry read in migration mock' }
+function Remove-UnusedSchemes { throw 'Unexpected real installation removal in migration mock' }
+function Reset-ToDefault { throw 'Unexpected real registry reset in migration mock' }
+function Get-StatusText { throw 'Unexpected real registry read in migration mock' }
+function Clear-Schedule { throw 'Unexpected real scheduler in migration mock' }
+function New-Item { throw 'Unexpected real item creation in migration mock' }
+function New-ItemProperty { throw 'Unexpected real registry write in migration mock' }
+function Set-ItemProperty { throw 'Unexpected real registry write in migration mock' }
+function Remove-ItemProperty { throw 'Unexpected real registry deletion in migration mock' }
+function Remove-Item { throw 'Unexpected real item removal in migration mock' }
+function Get-Item { throw 'Unexpected real registry access in migration mock' }
+function Get-ItemProperty { throw 'Unexpected real registry access in migration mock' }
+function Start-Process { throw 'Unexpected real process execution in migration mock' }
+function Register-ScheduledTask { throw 'Unexpected real scheduler in migration mock' }
+function Unregister-ScheduledTask { throw 'Unexpected real scheduler in migration mock' }
+function Get-ScheduledTask { throw 'Unexpected real scheduler in migration mock' }
+function Add-Type { throw 'Unexpected real native compilation in migration mock' }
 '@
-    $mockPath = Join-Path $work 'mock-current.ps1'
-    [IO.File]::WriteAllText($mockPath,$source.Insert($at,$mock+[Environment]::NewLine),[Text.UTF8Encoding]::new($true))
+    $tokens = $null; $parseErrors = $null
+    $sourceAst = [System.Management.Automation.Language.Parser]::ParseInput($source,[ref]$tokens,[ref]$parseErrors)
+    Assert ($parseErrors.Count -eq 0) "Current handler parser errors: $($parseErrors | Out-String)"
+    $mockAst = [System.Management.Automation.Language.Parser]::ParseInput($mock,[ref]$tokens,[ref]$parseErrors)
+    Assert ($parseErrors.Count -eq 0) "Mock parser errors: $($parseErrors | Out-String)"
+    $replacements = @{}
+    foreach ($fn in $mockAst.EndBlock.Statements) {
+        Assert ($fn -is [System.Management.Automation.Language.FunctionDefinitionAst]) 'Mock must contain function definitions only'
+        $replacements[$fn.Name] = $fn.Extent.Text
+    }
+    $sourceFunctions = @($sourceAst.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.FunctionDefinitionAst] })
+    foreach ($name in 'Request-List','Get-List','Save-VisitBackup','Set-Size','Set-Scheme','Notify','Set-Schedule','Get-Schedule','Update-Self') {
+        Assert (@($sourceFunctions | Where-Object {$_.Name -ceq $name}).Count -eq 1) "Expected exactly one real function: $name"
+    }
+    $modified = $source
+    foreach ($fn in ($sourceFunctions | Sort-Object {$_.Extent.StartOffset} -Descending)) {
+        if ($replacements.ContainsKey($fn.Name)) {
+            $start = $fn.Extent.StartOffset; $length = $fn.Extent.EndOffset - $start
+            $modified = $modified.Remove($start,$length).Insert($start,$replacements[$fn.Name])
+            [void]$replacements.Remove($fn.Name)
+        }
+    }
+    # Inject only new helper/OS guard functions; original function definitions
+    # have already been replaced in-place. Mandatory entry trace prevents a
+    # missing or silently skipped mock path from passing.
+    $at = $modified.IndexOf($needle,[StringComparison]::Ordinal)
+    Assert ($at -ge 0) 'Current entrypoint disappeared during AST replacement'
+    $guardCode = @'
+foreach ($fn in 'Save-VisitBackup','Set-Size','Set-Scheme','Notify','Set-Schedule','Update-Self') {
+    if ((Get-Command $fn -CommandType Function).Definition -notmatch 'Trace-Fake') {
+        throw "Migration mock guard failed: $fn"
+    }
+}
+if ((Get-Command Get-List -CommandType Function).Definition -notmatch 'schemes.json' -or
+    (Get-Command Get-Http -CommandType Function).Definition -notmatch 'Unexpected real HTTP' -or
+    (Get-Command Install-Scheme -CommandType Function).Definition -notmatch 'Unexpected real installation') {
+    throw 'Migration mock network/installation guard failed'
+}
+Trace-Fake @{op='fixture-entry'}
+'@
+    $guards = ($replacements.Values -join [Environment]::NewLine) + [Environment]::NewLine + $guardCode + [Environment]::NewLine
+    $modified = $modified.Insert($at,$guards)
+    $mockBlock = [ScriptBlock]::Create($modified)
     $env:CP_CTM_TEST_TRACE = Join-Path $work 'trace.jsonl'
-    # No loopback use for fixture-only routing, and no fallback to production.
+    # No production/loopback HTTP is needed for fixture routing. Named
+    # splatting binds the original [CmdletBinding] param block exactly (array
+    # splatting into a scriptblock would be positional and unsafe).
+    $env:CURSOR_PLAYGROUND_BASE = 'http://127.0.0.1:1'
     function Invoke-Mock([string[]]$argsForHandler) {
         if (Test-Path $env:CP_CTM_TEST_TRACE) { Remove-Item $env:CP_CTM_TEST_TRACE -Force }
-        $null = Invoke-Handler $mockPath $argsForHandler
+        $named = @{}
+        for ($i=0; $i -lt $argsForHandler.Count; $i++) {
+            $name = $argsForHandler[$i].TrimStart('-')
+            Assert (@('Url','Apply','Hue','Shape','Dot','DotSlots') -ccontains $name) "Unexpected mock parameter: $name"
+            if ($name -ceq 'Dot') { $named[$name] = $true }
+            else { $i++; Assert ($i -lt $argsForHandler.Count) "Missing mock argument: $name"; $named[$name] = $argsForHandler[$i] }
+        }
+        $output = & $mockBlock @named *>&1 | Out-String
+        Assert (Test-Path $env:CP_CTM_TEST_TRACE) "Mock produced no trace. Args: $($argsForHandler -join ' '); raw output: $output"
         $trace = @(Get-Content $env:CP_CTM_TEST_TRACE | ForEach-Object { $_ | ConvertFrom-Json })
-        Assert (-not ($trace | Where-Object {$_.op -eq 'unexpected-update'})) 'Unexpected parser rejection and self-update'
+        Assert ($trace.Count -ge 2 -and $trace[0].op -ceq 'fixture-entry') "Mock never reached real entrypoint. Raw output: $output"
+        $trace = @($trace | Where-Object {$_.op -cne 'fixture-entry'})
+        Assert (-not ($trace | Where-Object {$_.op -eq 'unexpected-update'})) "Unexpected parser rejection and self-update. Raw output: $output"
+        Write-Host "Fixture $($argsForHandler -join ' '): $($trace | ConvertTo-Json -Depth 8 -Compress)"
         ,$trace
     }
     $trace = Invoke-Mock @('-Url',$url)

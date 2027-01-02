@@ -79,6 +79,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.14.8'
+      - name: Existing Windows handler migration for exact cat tint
+        if: hashFiles('win-cursor/cat-tint/manifest.json') != ''
+        working-directory: win-cursor
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File test_ctm_migration.ps1
       - name: 바뀐 자리만 갈아 끼우기가 통째로 만든 것과 같은지
         working-directory: win-cursor
         run: python test_stamp.py
@@ -241,10 +245,6 @@ jobs:
         shell: pwsh
         working-directory: win-cursor
         run: powershell -NoProfile -ExecutionPolicy Bypass -File test_dot.ps1
-      - name: Existing Windows handler migration for exact cat tint
-        if: hashFiles('win-cursor/cat-tint/manifest.json') != ''
-        working-directory: win-cursor
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File test_ctm_migration.ps1
 
       - name: 구성표 목록과 그림·커서가 맞는지
         shell: pwsh
