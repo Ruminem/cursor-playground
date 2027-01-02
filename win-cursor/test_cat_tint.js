@@ -17,9 +17,12 @@ for(const [sid,roles] of Object.entries(rows)){
    count+=48;
    for(const [h,t] of [[5,0],[120,0],[240,0],[355,0],[0,5],[0,120],[0,240],[0,355],[120,240]]){
     const out=tint.render(parts,size,h,t);
+    const cursorOnly=tint.applyLayers(base,animal,glyph,0,t);
+    assert.equal(Buffer.compare(Buffer.from(out),Buffer.from(cursorOnly)),0,sid+rid+' animal hue must be locked');
+    if(!t)assert.equal(Buffer.compare(Buffer.from(out),Buffer.from(base)),0);
     for(let i=0;i<len;i+=4){
      assert.equal(out[i+3],base[i+3],sid+rid+'alpha');
-     if(!base[i+3]||(!h&&!glyph[i+3])||(!t&&!animal[i+3])){
+     if(!base[i+3]||!glyph[i+3]||!t){
       assert(out[i]===base[i]&&out[i+1]===base[i+1]&&out[i+2]===base[i+2],sid+rid+' region spill');
      }
     }
@@ -27,6 +30,6 @@ for(const [sid,roles] of Object.entries(rows)){
    }
   }
  }
- console.log(sid,'all 17 roles zero preserved, 9 actual hue variations, layer independence and alpha');
+ console.log(sid,'all 17 roles zero preserved, 9 requested hues normalize to cursor-only, animal/alpha unchanged');
 }
-assert.equal(count,16320);console.log('PASS',count,'exact baseline frames',variants,'color frame samples');
+assert.equal(count,16320);console.log('PASS',count,'exact baseline frames',variants,'cursor-only/locked animal frame samples');

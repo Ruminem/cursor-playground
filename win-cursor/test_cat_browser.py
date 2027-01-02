@@ -152,7 +152,7 @@ def run():
             browser=pw.chromium.launch(headless=True, executable_path=os.environ.get("CP_TEST_CHROME"))
             page=browser.new_page(viewport={'width':1440,'height':960},accept_downloads=True,user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36')
             page.on('pageerror',lambda e:err.append(str(e)))
-            page.add_init_script("Object.defineProperty(navigator,'platform',{get:()=>'MacIntel'});localStorage.setItem('scheme','cheesecatanim'); localStorage.setItem('cp-shape','pebble');localStorage.setItem('cp-hue','120');localStorage.setItem('cp-tint','240')")
+            page.add_init_script("Object.defineProperty(navigator,'platform',{get:()=>'MacIntel'});localStorage.setItem('scheme','cheesecatanim'); localStorage.setItem('cp-shape','pebble');localStorage.setItem('cp-hue','120');localStorage.setItem('cp-tint','240');localStorage.setItem('cp-cat-colors-v1',JSON.stringify({cheesecatanim:[120,0]}))")
             page.goto(url+"?shape=dart",wait_until='domcontentloaded')
             assert page.locator("html").evaluate("(e)=>e.classList.contains('not-win')")
             assert page.evaluate("cpShape()") == "classic"
@@ -169,8 +169,9 @@ def run():
                 assert page.evaluate("(sid)=>cpUrl(sid).split('/').at(-1)",sid)=="0"
                 assert page.evaluate("(sid)=>cpHue(sid)",sid)==0
                 if build.CAT_TINT_META:
-                    page.wait_for_function("()=>!document.querySelector('#hue').disabled",timeout=60000)
-                    assert page.locator("#hue").is_visible() and page.locator("#tint").is_visible()
+                    page.wait_for_function("()=>!document.querySelector('#tint').disabled",timeout=60000)
+                    assert page.locator("#hue").is_disabled() and not page.locator("#hue").is_visible() and page.locator("#tint").is_visible()
+                    assert page.locator("#cat-color-locked").is_visible()
                     assert page.evaluate("(sid)=>cpHue(sid)",sid)==0
                 else:
                     assert page.locator("#hue-unavailable").is_visible()
@@ -180,12 +181,13 @@ def run():
                 assert page.locator(".card.s-"+sid+" .sprite").first.evaluate("(e)=>getComputedStyle(e).filter")=="none"
                 assert page.evaluate("localStorage.getItem('cp-hue')")=="120" and page.evaluate("localStorage.getItem('cp-tint')")=="240"
                 if build.CAT_TINT_META:
-                    page.locator("#hue").fill("120");page.locator("#tint").fill("240")
-                    assert page.evaluate("(sid)=>cpUrl(sid).split('/').at(-1)",sid)=="m120.240"
-                    assert page.evaluate("(sid)=>cpScheduleSpec().split('/').some(x=>x.endsWith('-'+sid+'-m120.240'))",sid)
-                    wait_tinted_sprite(page,sid,"arrow",64,120,240)
-                    size(page,32);wait_tinted_sprite(page,sid,"arrow",32,120,240)
-                    page.locator("#hue-reset").click();page.locator("#tint-reset").click()
+                    page.evaluate("()=>cpSetHue(120)");assert page.evaluate("(sid)=>cpHue(sid)",sid)==0
+                    page.locator("#tint").fill("240")
+                    assert page.evaluate("(sid)=>cpUrl(sid).split('/').at(-1)",sid)=="m0.240"
+                    assert page.evaluate("(sid)=>cpScheduleSpec().split('/').some(x=>x.endsWith('-'+sid+'-m0.240'))",sid)
+                    wait_tinted_sprite(page,sid,"arrow",64,0,240)
+                    size(page,32);wait_tinted_sprite(page,sid,"arrow",32,0,240)
+                    page.locator("#tint-reset").click()
                     assert page.evaluate("(sid)=>cpHue(sid)",sid)==0
 
                 print(sid,"actual 17-card browser / native32 and64",flush=True)
@@ -225,19 +227,22 @@ def run():
             cape=Path(td)/'cheese.cape';event.value.save_as(str(cape));check_cape(cape,'cheesecatanim')
             print('Actual browser Mousecape: all mapped roles, 24 sampled source frames/2 seconds, hotspots and opaque pixels exact',flush=True)
             if build.CAT_TINT_META:
-                page.wait_for_function("()=>!document.querySelector('#hue').disabled",timeout=60000)
-                page.locator("#hue").fill("120");wait_tinted_sprite(page,"cheesecatanim","arrow",64,120,0)
-                page.wait_for_timeout(600);wait_tinted_sprite(page,"cheesecatanim","arrow",64,120,0);page.screenshot(path=str(shots/'desktop-tint-animal-64.png'))
-                page.locator("#hue-reset").click();page.locator("#tint").fill("240")
-                wait_tinted_sprite(page,"cheesecatanim","arrow",64,0,240);page.wait_for_timeout(600);wait_tinted_sprite(page,"cheesecatanim","arrow",64,0,240);page.screenshot(path=str(shots/'desktop-tint-cursor-64.png'))
-                page.locator("#hue").fill("120");wait_tinted_sprite(page,"cheesecatanim","arrow",64,120,240)
-                page.wait_for_function("()=>document.querySelector('#urlbar-url').textContent.endsWith('/64/m120.240')")
-                page.wait_for_timeout(600);wait_tinted_sprite(page,"cheesecatanim","arrow",64,120,240);page.screenshot(path=str(shots/'desktop-tint-both-64.png'))
+                page.wait_for_function("()=>!document.querySelector('#tint').disabled",timeout=60000)
+                # Owner requires original animal color, even for stale marked preferences.
+                page.evaluate("()=>cpSetHue(120)")
+                assert page.evaluate("cpHue('cheesecatanim')")==0
+                wait_tinted_sprite(page,"cheesecatanim","arrow",64,0,0)
+                page.wait_for_timeout(600);page.screenshot(path=str(shots/'desktop-animal-locked-64.png'))
+                assert page.evaluate("()=>cpUse({id:'cheesecatanim',shape:'dart',size:64,hue:120,tint:240,catTint:1,dots:[]})")
+                assert page.evaluate("cpHue('cheesecatanim')")=="0.240"
+                wait_tinted_sprite(page,"cheesecatanim","arrow",64,0,240)
+                page.wait_for_function("()=>document.querySelector('#urlbar-url').textContent.endsWith('/64/m0.240')")
+                page.wait_for_timeout(600);wait_tinted_sprite(page,"cheesecatanim","arrow",64,0,240)
+                page.screenshot(path=str(shots/'desktop-tint-cursor-64.png'))
                 with page.expect_download(timeout=60000) as event:page.get_by_role('button',name='맥용 .cape 받기',exact=True).first.click()
-                colored=Path(td)/'cheese-tinted.cape';event.value.save_as(str(colored));check_cape(colored,'cheesecatanim',(120,240))
-                print('Actual tinted Mousecape: all mapped roles, exact opaque colors, alpha, premult edges, sampled timing and hotspots',flush=True)
-                page.locator("#hue-reset").click();page.locator("#tint-reset").click()
-
+                colored=Path(td)/'cheese-tinted.cape';event.value.save_as(str(colored));check_cape(colored,'cheesecatanim',(0,240))
+                print('Actual cursor-only Mousecape: all mapped roles, exact opaque colors, alpha, premult edges, sampled timing and hotspots',flush=True)
+                page.locator("#tint-reset").click()
             mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=2)
             mobile.on('pageerror',lambda e:err.append(str(e)))
             mobile.add_init_script("Object.defineProperty(navigator,'platform',{get:()=>'MacIntel'});Object.defineProperty(navigator,'userAgent',{get:()=>'Mozilla/5.0 (Macintosh)'});localStorage.setItem('scheme','russianbluecatanim');localStorage.setItem('cp-shape','chunky');localStorage.setItem('cp-hue','355');localStorage.setItem('cp-tint','5')")
@@ -245,8 +250,8 @@ def run():
             assert mobile.evaluate("cpShape()")=="classic"
             assert mobile.evaluate("cpHue('russianbluecatanim')")==0
             if build.CAT_TINT_META:
-                mobile.wait_for_function("()=>!document.querySelector('#hue').disabled",timeout=60000)
-                assert mobile.locator("#hue").is_visible()
+                mobile.wait_for_function("()=>!document.querySelector('#tint').disabled",timeout=60000)
+                assert mobile.locator("#hue").is_disabled() and not mobile.locator("#hue").is_visible() and mobile.locator("#cat-color-locked").is_visible()
             else:assert mobile.locator('#hue-unavailable').is_visible()
             assert mobile.locator('[data-shape]:visible').count()==1
             size(mobile,32);wait_sprite(mobile,'russianbluecatanim',32)
@@ -256,8 +261,8 @@ def run():
             if build.CAT_TINT_META:
                 mobile.locator("#tint").fill("120");wait_tinted_sprite(mobile,'russianbluecatanim','arrow',64,0,120)
                 mobile.screenshot(path=str(shots/'mobile-tint-dark-64.png'))
-                mobile.locator("#theme-btn").click();mobile.locator("#hue").fill("240")
-                wait_tinted_sprite(mobile,'russianbluecatanim','arrow',64,240,120)
+                mobile.locator("#theme-btn").click();mobile.evaluate("()=>cpSetHue(240)")
+                wait_tinted_sprite(mobile,'russianbluecatanim','arrow',64,0,120)
                 mobile.screenshot(path=str(shots/'mobile-tint-light-64.png'))
 
             assert not err,err
@@ -269,10 +274,10 @@ def run():
             win.wait_for_function("()=>document.querySelector('#urlbar-url').textContent===cpUrl('cheesecatanim')")
             assert win.locator('#urlbar-url').inner_text().endswith('/32/0')
             if build.CAT_TINT_META:
-                win.wait_for_function("()=>!document.querySelector('#hue').disabled",timeout=60000)
-                win.locator("#hue").fill("120");win.locator("#tint").fill("240")
-                win.wait_for_function("()=>document.querySelector('#urlbar-url').textContent.endsWith('/32/m120.240')")
-                assert win.locator('#urlbar-url').inner_text().endswith('/32/m120.240')
+                win.wait_for_function("()=>!document.querySelector('#tint').disabled",timeout=60000)
+                win.evaluate("()=>cpSetHue(120)");win.locator("#tint").fill("240")
+                win.wait_for_function("()=>document.querySelector('#urlbar-url').textContent.endsWith('/32/m0.240')")
+                assert win.locator('#urlbar-url').inner_text().endswith('/32/m0.240')
             else:assert win.locator('#hue-unavailable').is_visible()
             assert win.get_by_role('button',name='적용',exact=True).first.is_enabled()
             win.close()

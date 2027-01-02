@@ -330,7 +330,7 @@ def hue_kind(s: dict) -> str | None:
     # 승인된 고양이 ANI는 기존 렌더러의 색 분리 비트가 없는 완성 RGBA다.
     # 정확한 동물/기호 레이어가 준비되기 전까지 원본 색상만 제공한다.
     if s["id"] in CAT_SIDS:
-        return "both" if s["id"] in CAT_TINT_META else "none"
+        return "cat-cursor" if s["id"] in CAT_TINT_META else "none"
     # 완성된 단일 소재 ANI에는 동물과 기호를 가르는 비트 표식이 없다.
     if s["id"] in {"jellyberry", "melondrop", "opalkite"}:
         return None

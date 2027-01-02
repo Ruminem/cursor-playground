@@ -25,7 +25,7 @@ def main():
     for sid in sorted(build.CAT_SIDS):
         assert sid not in build.CLASSIC_ONLY and [s["id"] for s in build.visible_shapes(sid)] == ["classic"]
         assert sid in build.drawn("dart")  # existing alternate files remain compatible
-        assert build.hue_kind(next(s for s in build.SCHEMES if s["id"]==sid))==("both" if build.CAT_TINT_META else "none")
+        assert build.hue_kind(next(s for s in build.SCHEMES if s["id"]==sid))==("cat-cursor" if build.CAT_TINT_META else "none")
         for rid, _, _ in build.ROLES + build.EXTRA:
             src = build.cat_motion(sid, rid).read_bytes()
             frames = build.ani_frames(src)

@@ -171,7 +171,7 @@ function Update-Self($url) { Trace-Fake @{op='unexpected-update';url=$url}; retu
     }
     $trace = Invoke-Mock @('-Url',$url)
     $applied = @($trace | Where-Object {$_.op -eq 'apply'})
-    Assert ($applied.Count -eq 1 -and $applied[0].id -ceq 'cheesecatanim' -and $applied[0].hue -ceq 'm120.240' -and
+    Assert ($applied.Count -eq 1 -and $applied[0].id -ceq 'cheesecatanim' -and $applied[0].hue -ceq 'm0.240' -and
         $applied[0].shape -ceq '' -and $applied[0].ext -ceq 'ani' -and ($applied[0].dots -join ',') -ceq 'arrow,hand') 'New m hue route did not retain exact hue/dots and suppress cat shape'
     Assert (($trace | Where-Object {$_.op -eq 'size'}).size -eq 64) 'New size not routed'
     Assert ((($trace | Where-Object {$_.op -ne 'notify'} | ForEach-Object {$_.op}) -join ',') -ceq 'backup,apply,size') 'Masked apply must finish before size change'
@@ -182,7 +182,11 @@ function Update-Self($url) { Trace-Fake @{op='unexpected-update';url=$url}; retu
     $a = @((Invoke-Mock @('-Apply','cheesecatanim','-Hue','120.240','-Shape','cutout','-Dot')) | Where-Object {$_.op -eq 'apply'})
     Assert ($a.Count -eq 1 -and $a[0].hue -ceq '' -and $a[0].shape -ceq '' -and ($a[0].dots -join ',') -ceq 'hand') 'Legacy scheduled cat -Apply did not preserve original'
     $a = @((Invoke-Mock @('-Apply','cheesecatanim','-Hue','m120.240','-Shape','cutout','-DotSlots','arrow.hand')) | Where-Object {$_.op -eq 'apply'})
-    Assert ($a.Count -eq 1 -and $a[0].hue -ceq 'm120.240' -and $a[0].shape -ceq '' -and ($a[0].dots -join ',') -ceq 'arrow,hand') 'New scheduled cat -Apply did not retain mask route'
+    Assert ($a.Count -eq 1 -and $a[0].hue -ceq 'm0.240' -and $a[0].shape -ceq '' -and ($a[0].dots -join ',') -ceq 'arrow,hand') 'New scheduled cat -Apply did not retain mask route'
+    $a = @((Invoke-Mock @('-Url',"cursor-playground://apply/cheesecatanim/$visit/32/m120.0")) | Where-Object {$_.op -eq 'apply'})
+    Assert ($a.Count -eq 1 -and $a[0].hue -ceq '') 'Animal-only masked URL must preserve original cat'
+    $a = @((Invoke-Mock @('-Apply','cheesecatanim','-Hue','m120.0')) | Where-Object {$_.op -eq 'apply'})
+    Assert ($a.Count -eq 1 -and $a[0].hue -ceq '') 'Animal-only masked scheduled -Apply must preserve original cat'
     $a = @((Invoke-Mock @('-Url',"cursor-playground://apply/shibapic/$visit/32/120.240/cutout/dot")) | Where-Object {$_.op -eq 'apply'})
     Assert ($a.Count -eq 1 -and $a[0].hue -ceq '120.240' -and $a[0].shape -ceq 'cutout') 'Non-cat URL color/shape regressed'
     $a = @((Invoke-Mock @('-Apply','shibapic','-Hue','120.240','-Shape','cutout')) | Where-Object {$_.op -eq 'apply'})
@@ -192,7 +196,7 @@ function Update-Self($url) { Trace-Fake @{op='unexpected-update';url=$url}; retu
     $trace = Invoke-Mock @('-Url',"cursor-playground://schedule/$visit/7-cheesecatanim-120.240-cutout-dot/8-cheesecatanim-m120.240-dot.arrow.hand/9-shibapic-120.240-cutout")
     $plan = @($trace | Where-Object {$_.op -eq 'schedule'})
     Assert ($plan.Count -eq 1 -and $plan[0].slots.Count -eq 3) 'Schedule route failed'
-    Assert ($plan[0].slots[0].Hue -ceq '' -and -not $plan[0].slots[0].Shape -and $plan[0].slots[1].Hue -ceq 'm120.240' -and $plan[0].slots[2].Hue -ceq '120.240' -and $plan[0].slots[2].Shape -ceq 'cutout') 'Schedule mask vs legacy routing mismatch'
+    Assert ($plan[0].slots[0].Hue -ceq '' -and -not $plan[0].slots[0].Shape -and $plan[0].slots[1].Hue -ceq 'm0.240' -and $plan[0].slots[2].Hue -ceq '120.240' -and $plan[0].slots[2].Shape -ceq 'cutout') 'Schedule mask vs legacy routing mismatch'
     'Mocked real routing: old URL, old and new -Apply, new m URL, non-cat and schedule: PASS'
 } finally {
     if ($job) { Stop-Job $job -ErrorAction SilentlyContinue; Remove-Job $job -Force -ErrorAction SilentlyContinue }

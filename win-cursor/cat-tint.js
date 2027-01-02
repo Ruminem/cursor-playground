@@ -70,7 +70,9 @@ async function load(url,entry,signal){
 function render(layers,size,h,t,frame=-1){
  if(!SIZE.includes(size)||frame< -1||frame>=FRAMES||!Number.isInteger(frame))throw Error('Cat tint frame');
  const layer=layers[size], n=size*size*4, a=frame<0?0:n*frame,z=frame<0?layer.base.length:a+n;
- return applyLayers(layer.base.subarray(a,z),layer.animal.subarray(a,z),layer.glyph.subarray(a,z),h,t);
+ // Product contract: keep the approved cat's animal color permanently.
+ if(!Number.isInteger(h)||h<0||h>359)throw Error('Bad hue');
+ return applyLayers(layer.base.subarray(a,z),layer.animal.subarray(a,z),layer.glyph.subarray(a,z),0,t);
 }
 const api={tintRgb,applyLayers,decode,load,render,supported,RAW_BYTES,FRAMES};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;

@@ -150,7 +150,12 @@ function Get-SchemeHue($scheme, [string]$token) {
     $hue = Get-HueToken $token
     if ($null -eq $hue) { return $null }
     if (Test-CatScheme $scheme) {
-        if ($token -cmatch '^m') { return $hue }
+        # 냥이 원화/동물 색은 고정한다. 구형 m 토큰에 동물 값이
+        # 남아 있어도 커서 값만 사용하며 0 이면 원본을 적용한다.
+        if ($token -cmatch '^m' -and $hue) {
+            $to = [int](($hue -split '\.')[1])
+            if ($to) { return "m0.$to" }
+        }
         return ''
     }
     if ($token -cmatch '^m') { return $null }
@@ -746,6 +751,8 @@ namespace CursorPlayground {
             var hueParts=hue.Substring(1).Split('.');int deg,to;
             Require(hueParts.Length==2 && Int32.TryParse(hueParts[0],out deg) && Int32.TryParse(hueParts[1],out to),"mask hue syntax");
             deg=Int32.Parse(hueParts[0]);to=Int32.Parse(hueParts[1]);Require(deg>=0 && deg<=359 && to>=0 && to<=359,"mask hue range");
+            // Defense in depth: even direct/stale m tokens cannot tint cat art.
+            deg=0;
             Require(Encoding.ASCII.GetString(ani,0,4)=="RIFF" && Encoding.ASCII.GetString(ani,8,4)=="ACON" && BitConverter.ToInt32(ani,4)==ani.Length-8,"RIFF header");
             int frame=0,pos=12;bool header=false,rates=false,seq=false,frames=false;var hs=new int[2,2];
             using(var body=new MemoryStream()) {

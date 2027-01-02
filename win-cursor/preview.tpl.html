@@ -862,7 +862,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
 #app .cp-theme-picker .pick-desc{display:none}
 #app .cp-theme-picker .star{top:4px;right:3px;width:23px;height:23px}
 #app #studio .cp-colors{display:grid;gap:3px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:5px}
-#app #studio .cp-colors[data-color-disabled] .huebar{display:none}
+#app #studio .cp-colors[data-color-disabled] .huebar,#app #studio .cp-colors[data-cat-cursor] .huebar:not(#tint-bar){display:none}
 #app #studio .cp-colors .hue-unavailable{font-size:12px;color:var(--muted);margin:4px 0;line-height:1.5}
 #app #studio .cp-colors .hue-unavailable[hidden],#app #studio .cp-colors #cat-color-clear[hidden]{display:none}
 #app #studio .cp-colors .huebar{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:8px;margin:0}
@@ -1076,7 +1076,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
       </div>
       <button type="button" class="ghost c-hand" data-action="size">크기만 적용</button>
     </div>
-    <div class="cp-colors" id="cp-colors" role="group" aria-label="색조"><p class="hue-unavailable" id="hue-unavailable" hidden>색상 분리 작업 중 · 원본 색상 유지</p><button type="button" class="ghost c-hand" id="cat-color-clear" hidden>원래 색으로 되돌리기</button><div class="sizebar huebar">
+    <div class="cp-colors" id="cp-colors" role="group" aria-label="색조"><p class="hue-unavailable" id="hue-unavailable" hidden>색상 분리 작업 중 · 원본 색상 유지</p><p class="hue-unavailable" id="cat-color-locked" hidden>동물 색조 · 원래 색상 유지</p><button type="button" class="ghost c-hand" id="cat-color-clear" hidden>원래 색으로 되돌리기</button><div class="sizebar huebar">
       <div class="ctl-label"><label for="hue">색조</label><output class="mono" id="hue-out" for="hue">원래 색</output></div>
       <input type="range" id="hue" class="c-hand" min="0" max="355" step="5" value="0">
       <button type="button" class="ghost c-hand" id="hue-reset">원래 색</button>
@@ -1310,14 +1310,15 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   });
   var SIZES = [32, 48, 64, 96, 128];
   var size = 32, hue = 0, tint = 0, cache = {};
-  function catValues(sid){return catColors[sid]||[0,0];}
+  function catValues(sid){return [0,(catColors[sid]||[0,0])[1]];}
   function validAngle(v){return Number.isInteger(v)&&v>=0&&v<360&&v%5===0;}
   try{
     var oldCatColors=JSON.parse(localStorage.getItem('cp-cat-colors-v1')||'{}');
-    CAT_SIDS.forEach(function(sid){var v=oldCatColors[sid];if(Array.isArray(v)&&v.length===2&&v.every(validAngle))catColors[sid]=v;});
+    CAT_SIDS.forEach(function(sid){var v=oldCatColors[sid];if(Array.isArray(v)&&v.length===2&&validAngle(v[1]))catColors[sid]=[0,v[1]];});
+    if(localStorage.getItem('cp-cat-colors-v1'))localStorage.setItem('cp-cat-colors-v1',JSON.stringify(catColors));
   }catch(e){}
   function saveCat(sid,which,deg){
-    var v=catValues(sid).slice();v[which]=deg;catColors[sid]=v;
+    var v=catValues(sid);if(which===1)v[1]=deg;catColors[sid]=v;
     try{localStorage.setItem('cp-cat-colors-v1',JSON.stringify(catColors));}catch(e){}
   }
   try {
@@ -1380,7 +1381,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   // 이 구성표에 입힐 색조 토큰. 막대가 둘인 구성표는 "동물.커서", 아니면 각도 숫자 하나(0 이면 원래 색)
   function desiredHue(sid){
     if(kindOf(sid)==='none')return 0;
-    if(isCat(sid)){var v=catValues(sid);return v[0]||v[1]?v.join('.'):0;}
+    if(isCat(sid)){var v=catValues(sid);return v[1]?'0.'+v[1]:0;}
     return HUE_KIND[sid]==='both'?(hue||tint?hue+'.'+tint:0):hue;
   }
   function hueOf(sid){return isCat(sid)&&!(catRecord&&catRecord.sid===sid&&catRecord.status==='ready')?0:desiredHue(sid);}
@@ -1491,7 +1492,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
     var key=px+'|'+deg+'|'+f+'|ctm:'+sid+'/'+rid+'|'+nativeSize+(dot?'|'+dot:'');
     if(!cache[key])cache[key]=ensureCat(sid).then(function(layers){
       var v=String(deg).split('.').map(Number),s=nativeSize;
-      var rgba=window.CatTint.render(layers[rid],s,v[0],v[1],f);
+      var rgba=window.CatTint.render(layers[rid],s,0,v[1],f);
       var cv=document.createElement('canvas');cv.width=f<0?s:px;cv.height=f<0?s*K*48:px;
       var g=cv.getContext('2d');
       if(f<0)for(var i=0;i<48;i++)g.putImageData(new ImageData(rgba.subarray(i*s*s*4,(i+1)*s*s*4),s,s),0,i*s*K);
@@ -1599,7 +1600,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   function nudgeHue(){
     // 막대 둘 구성표는 안 얹는다 — 그림 전체를 돌리는 필터라 화살표까지 같이 돌아 커서 색이 동물 색조를 따라가 보였다
     var kind = kindOf(app.getAttribute('data-scheme'));
-    var d = kind === 'both' || kind === 'none' ? 0 : hue - shownDeg;
+    var d = kind === 'both' || kind === 'none' || kind === 'cat-cursor' ? 0 : hue - shownDeg;
     nudge.textContent = d ? '.card .sprite{filter:hue-rotate(' + d + 'deg)}' : '';
   }
   function tick(){
@@ -1730,8 +1731,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   var tintInput = document.getElementById('tint'), tintOut = document.getElementById('tint-out');
   function chooseHue(deg){
     var sid=app.getAttribute('data-scheme');
-    if(isCat(sid)){if(canTintCat(sid)&&validAngle(deg))saveCat(sid,0,deg);}
-    else{hue=deg;try{localStorage.setItem('cp-hue',String(deg));}catch(e){}}
+    if(!isCat(sid)){hue=deg;try{localStorage.setItem('cp-hue',String(deg));}catch(e){}}
     reflectHues(sid);nudgeHue();tick();
   }
   function chooseTint(deg){
@@ -1750,11 +1750,14 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
       rec=catRecord;
     }else releaseCat();
     var off=k==='none'||(rec&&rec.status!=='ready');
-    hueLabel.textContent=k==='cursor'?'색조':'동물 색조';tintBar.hidden=k!=='both';
+    var catCursor=k==='cat-cursor';
+    hueLabel.textContent=k==='cursor'?'색조':'동물 색조';tintBar.hidden=k!=='both'&&!catCursor;
     var colors=document.getElementById('cp-colors'),note=document.getElementById('hue-unavailable');
-    colors.toggleAttribute('data-color-disabled',!!off);note.hidden=!off;
+    colors.toggleAttribute('data-color-disabled',!!off);colors.toggleAttribute('data-cat-cursor',catCursor);note.hidden=!off;
+    document.getElementById('cat-color-locked').hidden=!catCursor||!!off;
     note.textContent=rec&&rec.status==='loading'?'색상 분리 자료 불러오는 중 · 원본 미리보기':rec&&rec.status==='error'?'색상 분리 자료를 받지 못함 · 원본 유지 (테마 다시 선택)':'색상 분리 작업 중 · 원본 색상 유지';
-    [hueInput,tintInput,document.getElementById('hue-reset'),document.getElementById('tint-reset')].forEach(function(el){el.disabled=!!off;});
+    [hueInput,document.getElementById('hue-reset')].forEach(function(el){el.disabled=!!off||catCursor;});
+    [tintInput,document.getElementById('tint-reset')].forEach(function(el){el.disabled=!!off;});
     document.getElementById('cat-color-clear').hidden=!(rec&&rec.status==='error'&&desiredHue(sid));
     reflectHues(sid);nudgeHue();
   }
@@ -2232,8 +2235,9 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
     if (!pool.length) return;
     var id = pool[Math.floor(Math.random() * pool.length)].getAttribute('data-scheme-item');
     document.querySelector('[data-pick="' + id + '"]').click();
-    if (window.cpHueKind(id) !== 'none') window.cpSetHue(Math.floor(Math.random() * 72) * 5);
-    if (window.cpHueKind(id) === 'both') window.cpSetCurTint(Math.floor(Math.random() * 72) * 5);
+    var kind=window.cpHueKind(id);
+    if (kind!=='none'&&kind!=='cat-cursor') window.cpSetHue(Math.floor(Math.random() * 72) * 5);
+    if (kind==='both'||kind==='cat-cursor') window.cpSetCurTint(Math.floor(Math.random() * 72) * 5);
     window.cpReadyTint(id).then(function(){window.cpApply(id);},function(){});
   });
   refresh();
@@ -2665,7 +2669,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
     if(layers&&deg){
       var t=String(deg).split('.').map(Number),cv=document.createElement('canvas');
       cv.width=px;cv.height=px*frames.length;var g=cv.getContext('2d');
-      indices.forEach(function(f,i){g.putImageData(new ImageData(window.CatTint.render(layers,px,t[0],t[1],f),px,px),0,i*px);});
+      indices.forEach(function(f,i){g.putImageData(new ImageData(window.CatTint.render(layers,px,0,t[1],f),px,px),0,i*px);});
       return new Promise(function(ok){cv.toBlob(ok,'image/png');}).then(function(b){return b.arrayBuffer();});
     }
     return Promise.all(frames.map(function(f){
@@ -2764,7 +2768,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
     var seen = {};
     return (Array.isArray(arr) ? arr : []).filter(ok).map(function(b){
       var cat=window.cpIsCat(b.id),disabled=window.cpHueKind(b.id)==='none',legacy=cat&&b.catTint!==1;
-      return {id:b.id,shape:cat?window.cpShapes(b.id)[0].id:b.shape,hue:legacy||(!cat&&disabled)?0:b.hue,tint:!legacy&&(cat||(!disabled&&window.cpHueKind(b.id)==='both'))?b.tint||0:0,catTint:cat?1:undefined,size:b.size,dots:dotsOf(b)};
+      return {id:b.id,shape:cat?window.cpShapes(b.id)[0].id:b.shape,hue:cat||disabled?0:b.hue,tint:!legacy&&(cat||(!disabled&&window.cpHueKind(b.id)==='both'))?b.tint||0:0,catTint:cat?1:undefined,size:b.size,dots:dotsOf(b)};
     }).filter(function(b){
       var k = key(b); if (seen[k]) return false; seen[k] = 1; return true;
     }).slice(0, MAX);
@@ -2803,8 +2807,9 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   function use(b){
     document.querySelector('[data-pick="' + b.id + '"]').click();
     var legacy=window.cpIsCat(b.id)&&b.catTint!==1;
-    if (window.cpHueKind(b.id) !== 'none') window.cpSetHue(legacy?0:b.hue);
-    if (window.cpHueKind(b.id) === 'both') window.cpSetCurTint(legacy?0:b.tint||0);
+    var kind=window.cpHueKind(b.id);
+    if(kind!=='none'&&kind!=='cat-cursor')window.cpSetHue(b.hue);
+    if(kind==='both'||kind==='cat-cursor')window.cpSetCurTint(legacy?0:b.tint||0);
     window.cpSetSize(b.size);
     window.cpSetDots(b.id, dotsOf(b));
     window.cpSetShape(b.shape,function(){window.cpReadyTint(b.id).then(function(){window.cpApply(b.id);},function(){});});
@@ -2819,7 +2824,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
     if (!pick) return;
     var id = pick.getAttribute('data-pick'), kind = window.cpHueKind(id);
     if(window.cpCatPending(id)){say('색상 자료 확인 후 저장할 것.');return;}
-    var b = { id: id, shape: window.cpShapeFor(id), hue: kind === 'none' ? 0 : window.cpHue(), tint: kind === 'both' ? window.cpCurTint() : 0, catTint:window.cpIsCat(id)?1:undefined, size: window.cpSize(), dots: window.cpDots(id) };
+    var b = { id: id, shape: window.cpShapeFor(id), hue: kind === 'none'||kind==='cat-cursor' ? 0 : window.cpHue(), tint: kind === 'both'||kind==='cat-cursor' ? window.cpCurTint() : 0, catTint:window.cpIsCat(id)?1:undefined, size: window.cpSize(), dots: window.cpDots(id) };
     if (!ok(b)) return;
     if (list.some(function(x){ return key(x) === key(b); })) { say('같은 조합이 이미 있음.'); return; }
     if (list.length >= MAX) { say(MAX + '개가 다 찼음. 하나 지우고 저장할 것.'); return; }
