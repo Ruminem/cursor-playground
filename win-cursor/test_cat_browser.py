@@ -111,9 +111,9 @@ def run():
         err=[]
         with sync_playwright() as pw:
             browser=pw.chromium.launch(headless=True, executable_path=os.environ.get("CP_TEST_CHROME"))
-            page=browser.new_page(viewport={'width':1440,'height':960},accept_downloads=True)
+            page=browser.new_page(viewport={'width':1440,'height':960},accept_downloads=True,user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36')
             page.on('pageerror',lambda e:err.append(str(e)))
-            page.add_init_script("localStorage.setItem('scheme','cheesecatanim'); localStorage.setItem('cp-shape','pebble')")
+            page.add_init_script("localStorage.setItem('scheme','cheesecatanim'); localStorage.setItem('cp-shape','pebble');localStorage.setItem('cp-hue','120');localStorage.setItem('cp-tint','240')")
             page.goto(url+"?shape=dart",wait_until='domcontentloaded')
             assert page.evaluate("cpShape()") == "classic"
             assert page.evaluate("localStorage.getItem('cp-shape')") == "classic"
@@ -127,6 +127,14 @@ def run():
                     page.evaluate("(old)=>cpSetShape(old)", old)
                     assert page.evaluate("(sid)=>cpShapeFor(sid)",sid)=="classic"
                 assert page.evaluate("(sid)=>cpUrl(sid).split('/').at(-1)",sid)=="0"
+                assert page.evaluate("(sid)=>cpHue(sid)",sid)==0
+                assert page.locator("#hue-unavailable").is_visible()
+                assert page.locator("#hue").is_disabled() and page.locator("#tint").is_disabled()
+                assert page.locator(".cp-colors .huebar:visible").count()==0
+                assert page.evaluate("(sid)=>{document.querySelector('#sched select').value=sid;return cpScheduleSpec().split('/').some(x=>x.endsWith('-'+sid+'-0'))}",sid)
+                assert page.locator(".card.s-"+sid+" .sprite").first.evaluate("(e)=>getComputedStyle(e).filter")=="none"
+                assert page.evaluate("cpHue()")==120 and page.evaluate("cpCurTint()")==240
+
                 print(sid,"actual 17-card browser / native32 and64",flush=True)
             choose(page,'cheesecatanim');size(page,32);wait_sprite(page,'cheesecatanim',32)
             # Explicitly try another theme's real alternate shape, then return to
@@ -136,6 +144,10 @@ def run():
             before=thumb.evaluate("(e)=>getComputedStyle(e).backgroundImage")
             choose(page,other)
             assert page.locator('[data-shape="dart"]').is_visible()
+            assert page.locator("#hue").is_enabled() and not page.locator("#hue-unavailable").is_visible()
+            assert page.evaluate("(sid)=>cpHue(sid)",other)=="120.240"
+            # Other theme still stores colors, but suppress actual recoloring for this shape transition.
+            page.evaluate("()=>{cpSetHue(0);cpSetCurTint(0)}")
             with page.expect_response("**/data/dart/arrows.json") as arrow_res:
                 page.locator('[data-shape="dart"]').click()
             assert arrow_res.value.ok
@@ -146,20 +158,26 @@ def run():
             assert page.evaluate("cpShape()")=="classic"
             assert page.locator('[data-shape]:visible').count()==1
             wait_sprite(page,"cheesecatanim",32)
+            page.wait_for_function("()=>document.querySelector('#urlbar-url').textContent===cpUrl('cheesecatanim')")
+            # Imported stale colored/alternate address settings cannot tint or select old art.
+            assert page.evaluate("()=>cpUse({id:'cheesecatanim',shape:'pebble',size:32,hue:120,tint:240,dots:[]})")
+            assert page.evaluate("cpHue('cheesecatanim')")==0 and page.evaluate("cpShape()")=="classic"
             shots=build.HERE/'test_cat_browser_artifacts';shots.mkdir(exist_ok=True)
             page.screenshot(path=str(shots/'desktop-light-32.png'))
             page.locator('#theme-btn').click();assert page.locator('html').get_attribute('data-theme')=='dark'
             size(page,64);wait_sprite(page,'cheesecatanim',64)
             page.screenshot(path=str(shots/'desktop-dark-64.png'))
             with page.expect_download(timeout=60000) as event:
-                page.evaluate('window.cpCape()')
+                page.get_by_role('button',name='맥용 .cape 받기',exact=True).first.click()
             cape=Path(td)/'cheese.cape';event.value.save_as(str(cape));check_cape(cape,'cheesecatanim')
             print('Actual browser Mousecape: all mapped roles, 24 sampled source frames/2 seconds, hotspots and opaque pixels exact',flush=True)
             mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=2)
             mobile.on('pageerror',lambda e:err.append(str(e)))
-            mobile.add_init_script("localStorage.setItem('scheme','russianbluecatanim');localStorage.setItem('cp-shape','chunky')")
+            mobile.add_init_script("localStorage.setItem('scheme','russianbluecatanim');localStorage.setItem('cp-shape','chunky');localStorage.setItem('cp-hue','355');localStorage.setItem('cp-tint','5')")
             mobile.goto(url,wait_until='domcontentloaded');choose(mobile,'russianbluecatanim')
             assert mobile.evaluate("cpShape()")=="classic"
+            assert mobile.evaluate("cpHue('russianbluecatanim')")==0
+            assert mobile.locator('#hue-unavailable').is_visible()
             assert mobile.locator('[data-shape]:visible').count()==1
             size(mobile,32);wait_sprite(mobile,'russianbluecatanim',32)
             mobile.screenshot(path=str(shots/'mobile-light-32.png'))
@@ -167,6 +185,15 @@ def run():
             mobile.screenshot(path=str(shots/'mobile-dark-64.png'))
             assert not err,err
             print('PASS: desktop/mobile light/dark, all 10 cats, native32/64 preview and browser .cape.',flush=True)
+            # Windows entry path is verified without opening OS protocol or changing user settings.
+            win=browser.new_page(viewport={'width':1280,'height':800},user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36')
+            win.add_init_script("localStorage.setItem('scheme','cheesecatanim');localStorage.setItem('cp-hue','120');localStorage.setItem('cp-tint','240');localStorage.setItem('cp-shape','dart')")
+            win.goto(url,wait_until='domcontentloaded')
+            win.wait_for_function("()=>document.querySelector('#urlbar-url').textContent===cpUrl('cheesecatanim')")
+            assert win.locator('#urlbar-url').inner_text().endswith('/32/0')
+            assert win.locator('#hue-unavailable').is_visible()
+            assert win.get_by_role('button',name='적용',exact=True).first.is_enabled()
+            win.close()
             browser.close()
         server.shutdown()
 if __name__=='__main__':run()

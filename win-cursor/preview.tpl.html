@@ -862,6 +862,9 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
 #app .cp-theme-picker .pick-desc{display:none}
 #app .cp-theme-picker .star{top:4px;right:3px;width:23px;height:23px}
 #app #studio .cp-colors{display:grid;gap:3px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:5px}
+#app #studio .cp-colors[data-color-disabled] .huebar{display:none}
+#app #studio .cp-colors .hue-unavailable{font-size:12px;color:var(--muted);margin:4px 0;line-height:1.5}
+#app #studio .cp-colors .hue-unavailable[hidden]{display:none}
 #app #studio .cp-colors .huebar{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:8px;margin:0}
 #app #studio .cp-colors .ctl-label{display:flex;gap:7px;justify-content:space-between;margin:0;white-space:nowrap}
 #app #studio .cp-colors .ctl-label output{font-size:10px}
@@ -1073,7 +1076,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
       </div>
       <button type="button" class="ghost c-hand" data-action="size">크기만 적용</button>
     </div>
-    <div class="cp-colors" role="group" aria-label="색조"><div class="sizebar huebar">
+    <div class="cp-colors" id="cp-colors" role="group" aria-label="색조"><p class="hue-unavailable" id="hue-unavailable" hidden>색상 분리 작업 중 · 원본 색상 유지</p><div class="sizebar huebar">
       <div class="ctl-label"><label for="hue">색조</label><output class="mono" id="hue-out" for="hue">원래 색</output></div>
       <input type="range" id="hue" class="c-hand" min="0" max="355" step="5" value="0">
       <button type="button" class="ghost c-hand" id="hue-reset">원래 색</button>
@@ -1335,7 +1338,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
     }
   }
   // 이 구성표에 입힐 색조 토큰. 막대가 둘인 구성표는 "동물.커서", 아니면 각도 숫자 하나(0 이면 원래 색)
-  function hueOf(sid){ return HUE_KIND[sid] === 'both' ? (hue || tint ? hue + '.' + tint : 0) : hue; }
+  function hueOf(sid){ return HUE_KIND[sid] === 'none' ? 0 : HUE_KIND[sid] === 'both' ? (hue || tint ? hue + '.' + tint : 0) : hue; }
   // 데이터 주소 → 짧은 blob 주소. 사파리는 프레임마다 스타일을 새로 쓸 때 긴 데이터 주소를 통째로 다시 읽고
   // 그림을 다시 풀어서 애니메이션이 끊겼다. blob 주소면 스타일 글이 짧고, 한 번 푼 그림을 주소로 다시 쓴다
   // 주소만 바꿔 끼우면 사파리는 아직 안 풀린 그림 자리를 한 번 비워 그려서 프레임마다 깜빡였다(WebKitGTK 로
@@ -1522,7 +1525,8 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   var nudge = document.createElement('style'); document.head.appendChild(nudge);
   function nudgeHue(){
     // 막대 둘 구성표는 안 얹는다 — 그림 전체를 돌리는 필터라 화살표까지 같이 돌아 커서 색이 동물 색조를 따라가 보였다
-    var d = HUE_KIND[app.getAttribute('data-scheme')] === 'both' ? 0 : hue - shownDeg;
+    var kind = HUE_KIND[app.getAttribute('data-scheme')];
+    var d = kind === 'both' || kind === 'none' ? 0 : hue - shownDeg;
     nudge.textContent = d ? '.card .sprite{filter:hue-rotate(' + d + 'deg)}' : '';
   }
   function tick(){
@@ -1656,6 +1660,13 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
     var k = HUE_KIND[sid] || 'cursor';
     hueLabel.textContent = k === 'cursor' ? '색조' : '동물 색조';
     tintBar.hidden = k !== 'both';
+    var off = k === 'none';
+    var colors = document.getElementById('cp-colors');
+    colors.toggleAttribute('data-color-disabled', off);
+    document.getElementById('hue-unavailable').hidden = !off;
+    [hueInput, tintInput, document.getElementById('hue-reset'), document.getElementById('tint-reset')].forEach(function(el){ el.disabled = off; });
+    nudgeHue();
+
   }
   document.querySelectorAll('[data-size]').forEach(function(b){
     b.addEventListener('click', function(){ chooseSize(parseInt(b.getAttribute('data-size'), 10)); });
@@ -2128,7 +2139,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
     if (!pool.length) return;
     var id = pool[Math.floor(Math.random() * pool.length)].getAttribute('data-scheme-item');
     document.querySelector('[data-pick="' + id + '"]').click();
-    window.cpSetHue(Math.floor(Math.random() * 72) * 5);
+    if (window.cpHueKind(id) !== 'none') window.cpSetHue(Math.floor(Math.random() * 72) * 5);
     if (window.cpHueKind(id) === 'both') window.cpSetCurTint(Math.floor(Math.random() * 72) * 5);
     window.cpApply(id);
   });
@@ -2641,7 +2652,8 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   function clean(arr){
     var seen = {};
     return (Array.isArray(arr) ? arr : []).filter(ok).map(function(b){
-      return { id: b.id, shape: b.shape, hue: b.hue, tint: window.cpHueKind(b.id) === 'both' ? b.tint || 0 : 0, size: b.size, dots: dotsOf(b) };
+      var disabled = window.cpHueKind(b.id) === 'none';
+      return { id: b.id, shape: disabled ? window.cpShapes(b.id)[0].id : b.shape, hue: disabled ? 0 : b.hue, tint: window.cpHueKind(b.id) === 'both' ? b.tint || 0 : 0, size: b.size, dots: dotsOf(b) };
     }).filter(function(b){
       var k = key(b); if (seen[k]) return false; seen[k] = 1; return true;
     }).slice(0, MAX);
@@ -2679,7 +2691,7 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   // 모양은 묶음을 받아야 정해지므로 다 받은 뒤에 보낸다
   function use(b){
     document.querySelector('[data-pick="' + b.id + '"]').click();
-    window.cpSetHue(b.hue);
+    if (window.cpHueKind(b.id) !== 'none') window.cpSetHue(b.hue);
     if (window.cpHueKind(b.id) === 'both') window.cpSetCurTint(b.tint || 0);
     window.cpSetSize(b.size);
     window.cpSetDots(b.id, dotsOf(b));
@@ -2693,7 +2705,8 @@ html:root{scroll-padding-top:calc(var(--preview-nav-height,80px) + 20px)}
   document.getElementById('bak-save').addEventListener('click', function(){
     var pick = document.querySelector('[data-pick][aria-pressed="true"]');
     if (!pick) return;
-    var b = { id: pick.getAttribute('data-pick'), shape: window.cpShape(), hue: window.cpHue(), tint: window.cpHueKind(pick.getAttribute('data-pick')) === 'both' ? window.cpCurTint() : 0, size: window.cpSize(), dots: window.cpDots(pick.getAttribute('data-pick')) };
+    var id = pick.getAttribute('data-pick'), kind = window.cpHueKind(id);
+    var b = { id: id, shape: window.cpShapeFor(id), hue: kind === 'none' ? 0 : window.cpHue(), tint: kind === 'both' ? window.cpCurTint() : 0, size: window.cpSize(), dots: window.cpDots(id) };
     if (!ok(b)) return;
     if (list.some(function(x){ return key(x) === key(b); })) { say('같은 조합이 이미 있음.'); return; }
     if (list.length >= MAX) { say(MAX + '개가 다 찼음. 하나 지우고 저장할 것.'); return; }

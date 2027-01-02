@@ -321,6 +321,10 @@ HUE_KINDS = {"해양 생물 · 애니": "char", "숲속 친구들 · 애니": "c
 def hue_kind(s: dict) -> str | None:
     """구성표의 색조 막대 종류. 고화질은 하나다 — 256 판을 면적 평균으로 줄이면 파랑 끝 비트 표식이 안 산다.
     화살표를 든 펫 결 · 그림 결(cursor)만 둘이다 — 화살표 칸을 따로 그린 마스크로 줄인 뒤에 비트를 박는다(hdpet.rgba_bytes)"""
+    # 승인된 고양이 ANI는 기존 렌더러의 색 분리 비트가 없는 완성 RGBA다.
+    # 정확한 동물/기호 레이어가 준비되기 전까지 원본 색상만 제공한다.
+    if s["id"] in CAT_SIDS:
+        return "none"
     # 완성된 단일 소재 ANI에는 동물과 기호를 가르는 비트 표식이 없다.
     if s["id"] in {"jellyberry", "melondrop", "opalkite"}:
         return None
