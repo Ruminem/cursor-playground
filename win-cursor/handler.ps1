@@ -996,10 +996,11 @@ if ($Apply) {
     if ($DotSlots) { $dots = Get-DotFiles "dot.$DotSlots" }
     elseif ($Dot) { $dots = @('hand') }
     if ($null -eq $dots) { return }
-    $hue = Get-SchemeHue $entry $Hue
-    if ($null -eq $hue) { return }
-    $name = Get-SchemeName $entry $hue $shapeEntry $dots
-    Set-Scheme $Apply $name $(if ($entry.animated -eq $true) { 'ani' } else { 'cur' }) $hue $(if ($shapeEntry) { $shapeEntry.id }) $dots
+    # $Hue is a typed [string] parameter; do not coerce a rejection ($null) to original color.
+    $resolvedHue = Get-SchemeHue $entry $Hue
+    if ($null -eq $resolvedHue) { return }
+    $name = Get-SchemeName $entry $resolvedHue $shapeEntry $dots
+    Set-Scheme $Apply $name $(if ($entry.animated -eq $true) { 'ani' } else { 'cur' }) $resolvedHue $(if ($shapeEntry) { $shapeEntry.id }) $dots
     return
 }
 
@@ -1012,23 +1013,22 @@ try {
     # 색조 범위는 함수를 안 부르고 잰다 — 함수 안의 -cmatch 가 여기 $Matches 를 건드릴까 봐 (-split 은 안 건드린다)
     if ($Url -cmatch $applyPattern -and -not @("$($Matches[4])".TrimStart('m') -split '\.' | Where-Object { [int]('0' + $_) -gt 359 }).Count) {
         $id = $Matches[1]; $visit = $Matches[2]; $size = $Matches[3]; $hueRaw = $Matches[4]; $shapeId = $Matches[5]; $dots = Get-DotFiles $Matches[6]
-        $hue = Get-HueToken $hueRaw
         Request-List 'schemes.json'
         if ($shapeId) { Request-List 'shapes.json' }   # 두 목록을 같이 받는다
         $entry = Get-Scheme $id
         if (-not $entry) { Notify "알 수 없는 구성표라 무시함`n$id" -IsError; return }
         $shapeEntry = if ($shapeId) { Get-Shape $shapeId $entry } else { $null }
-        $hue = Get-SchemeHue $entry $hueRaw
+        $resolvedHue = Get-SchemeHue $entry $hueRaw
         # 모르는 모양은 기본 모양으로 적용한다. 2026-10-04 모양 다섯을 지웠는데, 그 이름이 박힌 예약·주소가 PC 에 남아 있다
-        if ($null -eq $hue) { Notify "알 수 없는 색조 요청이라 무시함" -IsError; return }
+        if ($null -eq $resolvedHue) { Notify "알 수 없는 색조 요청이라 무시함" -IsError; return }
         if ($null -eq $dots) { Notify "알 수 없는 클릭 점 칸이라 무시함`n$($Matches[6])" -IsError; return }
-        $name = Get-SchemeName $entry $hue $shapeEntry $dots
+        $name = Get-SchemeName $entry $resolvedHue $shapeEntry $dots
         $ext = if ($entry.animated -eq $true) { 'ani' } else { 'cur' }
         Save-VisitBackup $visit
         # 마스크 검증 전에 시스템 크기를 바꾸지 않는다(누락/손상 시 원래 상태 유지).
-        if ($size -and $hue -cnotmatch '^m') { Set-Size $size }
-        Set-Scheme $id $name $ext $hue $(if ($shapeEntry) { $shapeEntry.id }) $dots
-        if ($size -and $hue -cmatch '^m') { Set-Size $size }
+        if ($size -and $resolvedHue -cnotmatch '^m') { Set-Size $size }
+        Set-Scheme $id $name $ext $resolvedHue $(if ($shapeEntry) { $shapeEntry.id }) $dots
+        if ($size -and $resolvedHue -cmatch '^m') { Set-Size $size }
         if ($env:CURSOR_PLAYGROUND_NO_POPUP) { "적용함: $prefix$name" }
     }
     elseif ($Url -cmatch '^cursor-playground://size/(32|48|64|96|128)/([a-z0-9]{16})/?$') {
@@ -1063,12 +1063,12 @@ try {
             $dotToken = if ($bits.Count -gt 3 -and $bits[-1] -cmatch '^dot(\.|$)') { $bits[-1] } else { '' }
             if ($dotToken) { $bits = $bits[0..($bits.Count - 2)] }
             $dots = Get-DotFiles $dotToken
-            $hour, $id, $hue, $shapeId = $bits
+            $hour, $id, $hueRaw, $shapeId = $bits
             $entry = Get-Scheme $id
             $shapeEntry = if ($shapeId) { Get-Shape $shapeId $entry } else { $null }
-            $hue = Get-SchemeHue $entry $hue
-            if (-not $entry -or [int]$hour -gt 23 -or $null -eq $hue -or $null -eq $dots) { Notify "알 수 없는 자동 전환 요청이라 무시함`n$part" -IsError; return }
-            $plan += @{ Hour = [int]$hour; Id = $id; Hue = $hue; Shape = $(if ($shapeEntry) { $shapeEntry.id }); Dots = $dots; Name = Get-SchemeName $entry $hue $shapeEntry $dots }
+            $resolvedHue = Get-SchemeHue $entry $hueRaw
+            if (-not $entry -or [int]$hour -gt 23 -or $null -eq $resolvedHue -or $null -eq $dots) { Notify "알 수 없는 자동 전환 요청이라 무시함`n$part" -IsError; return }
+            $plan += @{ Hour = [int]$hour; Id = $id; Hue = $resolvedHue; Shape = $(if ($shapeEntry) { $shapeEntry.id }); Dots = $dots; Name = Get-SchemeName $entry $resolvedHue $shapeEntry $dots }
         }
         Set-Schedule $plan
         Notify "시간대별 자동 전환을 켬.`n`n$((Get-Schedule | ForEach-Object { $_.TaskName } | Sort-Object) -join "`n")"

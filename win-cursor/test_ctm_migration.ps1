@@ -259,7 +259,7 @@ Trace-Fake @{op='fixture-entry'}
     # splatting binds the original [CmdletBinding] param block exactly (array
     # splatting into a scriptblock would be positional and unsafe).
     $env:CURSOR_PLAYGROUND_BASE = 'http://127.0.0.1:1'
-    function Invoke-Mock([string[]]$argsForHandler) {
+    function Invoke-Mock([string[]]$argsForHandler,[switch]$AllowSilentReject) {
         if (Test-Path $env:CP_CTM_TEST_TRACE) { Remove-Item $env:CP_CTM_TEST_TRACE -Force }
         $named = @{}
         for ($i=0; $i -lt $argsForHandler.Count; $i++) {
@@ -271,7 +271,7 @@ Trace-Fake @{op='fixture-entry'}
         $output = & $mockBlock @named *>&1 | Out-String
         Assert (Test-Path $env:CP_CTM_TEST_TRACE) "Mock produced no trace. Args: $($argsForHandler -join ' '); raw output: $output"
         $trace = @(Get-Content $env:CP_CTM_TEST_TRACE -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json })
-        Assert ($trace.Count -ge 2 -and $trace[0].op -ceq 'fixture-entry') "Mock never reached real entrypoint. Raw output: $output"
+        Assert (($trace.Count -ge 2 -or $AllowSilentReject) -and $trace.Count -ge 1 -and $trace[0].op -ceq 'fixture-entry') "Mock never reached real entrypoint. Raw output: $output"
         $trace = @($trace | Where-Object {$_.op -cne 'fixture-entry'})
         Assert (-not ($trace | Where-Object {$_.op -eq 'unexpected-update'})) "Unexpected parser rejection and self-update. Raw output: $output"
         Write-Host "Fixture $($argsForHandler -join ' '): $($trace | ConvertTo-Json -Depth 8 -Compress)"
@@ -301,6 +301,17 @@ Trace-Fake @{op='fixture-entry'}
     Assert ($a.Count -eq 1 -and $a[0].hue -ceq '120.240' -and $a[0].shape -ceq 'cutout' -and $a[0].dots.Count -eq 0) 'Non-cat scheduled no-dot apply regressed'
     $trace = Invoke-Mock @('-Url',"cursor-playground://apply/shibapic/$visit/32/m120.240/cutout/dot")
     Assert (-not ($trace | Where-Object {$_.op -eq 'apply' -or $_.op -eq 'backup' -or $_.op -eq 'size'})) 'Non-cat accepted mask protocol'
+    Assert (@($trace | Where-Object {$_.op -ceq 'notify' -and $_.error}).Count -eq 1) 'Non-cat m URL must report rejection'
+    $trace = Invoke-Mock @('-Url',"cursor-playground://apply/shibapic/$visit/32/m0.0")
+    Assert (-not ($trace | Where-Object {$_.op -in @('apply','backup','size')})) 'Non-cat accepted neutral mask protocol'
+    # Invalid scheduled direct invocations intentionally return silently.
+    $trace = Invoke-Mock @('-Apply','shibapic','-Hue','m120.240') -AllowSilentReject
+    Assert ($trace.Count -eq 0) 'Non-cat scheduled -Apply accepted mask protocol'
+    $trace = Invoke-Mock @('-Apply','cheesecatanim','-Hue','m360.0') -AllowSilentReject
+    Assert ($trace.Count -eq 0) 'Cat scheduled -Apply accepted out-of-range mask hue'
+    $trace = Invoke-Mock @('-Url',"cursor-playground://schedule/$visit/7-cheesecatanim-m0.240/8-shibapic-m120.240")
+    Assert (-not ($trace | Where-Object {$_.op -eq 'schedule'})) 'Invalid mixed schedule partially applied'
+    Assert (@($trace | Where-Object {$_.op -ceq 'notify' -and $_.error}).Count -eq 1) 'Non-cat m schedule must report rejection'
     $trace = Invoke-Mock @('-Url',"cursor-playground://schedule/$visit/7-cheesecatanim-120.240-cutout-dot/8-cheesecatanim-m120.240-dot.arrow.hand/9-shibapic-120.240-cutout")
     $plan = @($trace | Where-Object {$_.op -eq 'schedule'})
     Assert ($plan.Count -eq 1 -and $plan[0].slots.Count -eq 3) 'Schedule route failed'
