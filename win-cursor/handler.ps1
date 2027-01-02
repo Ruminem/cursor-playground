@@ -59,8 +59,8 @@ function Get-DotToken($files) {
 }
 # 받는 주소 두 가지. test_dot.ps1 이 이 둘을 그대로 가져다 검사한다
 $dotPattern = '(dot(?:\.[a-z]{2,6}){0,17})'
-$applyPattern = '^cursor-playground://apply/([a-z]{1,20})/([a-z0-9]{16})(?:/(32|48|64|96|128)(?:/([0-9]{1,3}(?:\.[0-9]{1,3})?)(?:/(?!dot(?:[./]|$))([a-z]{1,12}))?(?:/' + $dotPattern + ')?)?)?/?$'
-$schedulePattern = '^cursor-playground://schedule/([a-z0-9]{16})((?:/[0-9]{1,2}-[a-z]{1,20}-[0-9]{1,3}(?:\.[0-9]{1,3})?(?:-(?!dot(?:\.|-|/|$))[a-z]{1,12})?(?:-dot(?:\.[a-z]{2,6}){0,17})?){1,6})/?$'
+$applyPattern = '^cursor-playground://apply/([a-z]{1,20})/([a-z0-9]{16})(?:/(32|48|64|96|128)(?:/((?:m[0-9]{1,3}\.[0-9]{1,3}|[0-9]{1,3}(?:\.[0-9]{1,3})?))(?:/(?!dot(?:[./]|$))([a-z]{1,12}))?(?:/' + $dotPattern + ')?)?)?/?$'
+$schedulePattern = '^cursor-playground://schedule/([a-z0-9]{16})((?:/[0-9]{1,2}-[a-z]{1,20}-(?:m[0-9]{1,3}\.[0-9]{1,3}|[0-9]{1,3}(?:\.[0-9]{1,3})?)(?:-(?!dot(?:\.|-|/|$))[a-z]{1,12})?(?:-dot(?:\.[a-z]{2,6}){0,17})?){1,6})/?$'
 
 # ── 내려받기 ────────────────────────────────────────────────────────────
 # 칸 17개를 Invoke-WebRequest 로 하나씩 받으면 왕복이 17번 줄을 선다. HttpClient 로 한꺼번에 걸어 두고 모아 받는다
@@ -87,6 +87,37 @@ function Receive-Bytes($task, $uri) {
     , $response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult()   # 쉼표가 없으면 바이트가 하나씩 풀려 나간다
 }
 
+
+# CTM1 자료는 선언한 바이트 수 및 SHA로 묶는다. 큰 응답을 메모리에 무제한으로 읽지 않는다.
+function Start-BoundedGet($uri) { (Get-Http).GetAsync($uri, [Net.Http.HttpCompletionOption]::ResponseHeadersRead) }
+function Receive-BoundedBytes($task, $uri, [int]$limit, [int]$exact = -1) {
+    $response = $null
+    try {
+        $response = $task.GetAwaiter().GetResult()
+        if (-not $response.IsSuccessStatusCode) { throw "받기 실패 $uri (HTTP $([int]$response.StatusCode))" }
+        $length = $response.Content.Headers.ContentLength
+        if ($null -ne $length -and ($length -gt $limit -or ($exact -ge 0 -and $length -ne $exact))) { throw "CTM1 응답 크기 오류 $uri" }
+        $input = $response.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
+        $out = New-Object IO.MemoryStream
+        try {
+            [byte[]]$buffer = New-Object byte[] 16384
+            while (($n = $input.Read($buffer, 0, $buffer.Length)) -gt 0) {
+                if ($out.Length + $n -gt $limit) { throw "CTM1 응답 크기 제한 초과 $uri" }
+                $out.Write($buffer, 0, $n)
+            }
+            if ($exact -ge 0 -and $out.Length -ne $exact) { throw "CTM1 응답 크기 불일치 $uri" }
+            ,$out.ToArray()
+        } finally { $input.Dispose(); $out.Dispose() }
+    } finally { if ($response) { $response.Dispose() } }
+}
+function Get-CatTintManifest {
+    $uri = "$base/cat-tint/manifest.json"
+    [byte[]]$bytes = Receive-BoundedBytes (Start-BoundedGet $uri) $uri 1048576
+    $manifest = [Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
+    if ($manifest.version -ne 1 -or -not $manifest.schemes) { throw 'CTM1 목록 버전 오류' }
+    $manifest
+}
+
 # Pages 의 목록(schemes.json·shapes.json)은 한 번만 받는다. 주소를 풀자마자 Request-List 로 둘 다 걸어 두면 같이 받는다
 function Request-List($file) {
     if (-not $script:lists) { $script:lists = @{} }
@@ -110,15 +141,19 @@ function Get-Scheme($id) {
     if ($entry -and $entry.name -match '^[\p{L}\p{N} ]{1,20}$') { $entry }
 }
 
-# 고양이의 새 원화는 예전 색 분리 비트가 없다. 오래된 직접 주소/예약도
-# 새 처리 스크립트에서는 원본 모양과 색상으로 안전하게 적용한다.
+# 냥이는 정확한 CTM1 마스크가 필요한 별도 m<동물>.<커서> 토큰만 사용한다.
+# 예전 숫자 토큰은 원본 유지(옛 설치본의 색 분리 비트 사용을 피한다).
 function Test-CatScheme($scheme) {
     return ($scheme -and $scheme.category -ceq '냥이 · 애니')
 }
 function Get-SchemeHue($scheme, [string]$token) {
     $hue = Get-HueToken $token
     if ($null -eq $hue) { return $null }
-    if (Test-CatScheme $scheme) { return '' }
+    if (Test-CatScheme $scheme) {
+        if ($token -cmatch '^m') { return $hue }
+        return ''
+    }
+    if ($token -cmatch '^m') { return $null }
     return $hue
 }
 
@@ -139,6 +174,12 @@ function Get-Shape($id, $scheme) {
 # 다 0 이면 '' (원래 색), 모르는 꼴이면 $null. "30.0" 은 화살표를 그대로 두라는 뜻이라 "30" 으로 줄이지 않는다
 function Get-HueToken([string]$token) {
     if (-not $token) { return '' }
+    if ($token -cmatch '^m([0-9]{1,3})\.([0-9]{1,3})$') {
+        $deg = [int]$Matches[1]; $to = [int]$Matches[2]
+        if ($deg -gt 359 -or $to -gt 359) { return $null }
+        if (-not $deg -and -not $to) { return '' }
+        return "m$deg.$to"
+    }
     if ($token -cnotmatch '^([0-9]{1,3})(?:\.([0-9]{1,3}))?$') { return $null }
     $deg = [int]$Matches[1]; $to = [int]('0' + $Matches[2])
     if ($deg -gt 359 -or $to -gt 359) { return $null }
@@ -150,7 +191,7 @@ function Get-HueToken([string]$token) {
 function Get-SchemeName($entry, [string]$hue, $shape, $dots) {
     $name = $entry.name
     if ($shape) { $name = "$name $($shape.name)" }
-    $t = @("$hue" -split '\.')
+    $t = @("$hue".TrimStart('m') -split '\.')
     if ([int]('0' + $t[0])) { $name = "$name 색조$($t[0])" }
     if ($t.Count -gt 1 -and [int]$t[1]) { $name = "$name 커서$($t[1])" }
     # 링크 칸만이면 예전 이름 그대로 '점', 칸을 여럿 고르면 그 수를 붙인다
@@ -471,6 +512,274 @@ namespace CursorPlayground {
                 }
             }
         }
+        // CTM1 binds the visible source-separated alpha contributions to this exact
+        // normalized ANI. No marker-bit, color, or neighbor classification is used.
+        const int MaskRawLength = 2949160;
+        const int MaskMaxCompressed = MaskRawLength + 65536;
+        static void Require(bool ok, string what) {
+            if (!ok) throw new InvalidDataException("CTM1: " + what);
+        }
+        static string Hex(byte[] bytes) {
+            return BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
+        }
+        static string Digest(byte[] bytes) {
+            using (var h = System.Security.Cryptography.SHA256.Create()) return Hex(h.ComputeHash(bytes));
+        }
+        static byte[] Slice(byte[] data, int start, int count) {
+            Require(start >= 0 && count >= 0 && start <= data.Length - count, "invalid extent");
+            byte[] result = new byte[count];
+            Buffer.BlockCopy(data, start, result, 0, count);
+            return result;
+        }
+        static byte[] UnpackMask(byte[] gzip, string expectedSha) {
+            Require(gzip != null && gzip.Length >= 18 && gzip.Length <= MaskMaxCompressed, "compressed length");
+            Require(Digest(gzip) == expectedSha, "sidecar digest");
+            Require(gzip[0] == 31 && gzip[1] == 139 && gzip[2] == 8, "gzip header");
+            byte[] raw = new byte[MaskRawLength];
+            using (var source = new MemoryStream(gzip, false))
+            using (var dec = new System.IO.Compression.GZipStream(source, System.IO.Compression.CompressionMode.Decompress)) {
+                int p = 0;
+                while (p < raw.Length) {
+                    int n = dec.Read(raw, p, raw.Length - p);
+                    if (n <= 0) break;
+                    p += n;
+                }
+                Require(p == raw.Length && dec.ReadByte() == -1, "uncompressed length");
+            }
+            // Bound the gzip trailer too; the exact digest is independently checked.
+            Require(BitConverter.ToUInt32(gzip, gzip.Length - 4) == MaskRawLength, "gzip ISIZE");
+            uint crc = 0xffffffff;
+            var crcTable = new uint[256];
+            for (uint n=0;n<256;n++) { uint x=n;for(int bit=0;bit<8;bit++)x=(x&1)!=0?(x>>1)^0xedb88320u:x>>1;crcTable[n]=x;}
+            foreach (byte v in raw) crc=(crc>>8)^crcTable[(crc^v)&255];
+            Require((crc ^ 0xffffffffu) == BitConverter.ToUInt32(gzip, gzip.Length - 8), "gzip CRC");
+            Require(Encoding.ASCII.GetString(raw, 0, 4) == "CTM1" &&
+                raw[4] == 48 && raw[5] == 32 && raw[6] == 64 && raw[7] == 0, "format/dimensions");
+            return raw;
+        }
+        static byte ClipByte(double x) {
+            return (byte)Math.Max(0, Math.Min(255, Math.Floor(x + 0.5)));
+        }
+        // HSL: animal hue rotation and continuous saturation enhancement for an
+        // absolute glyph hue. Preserve lightness; never threshold low saturation.
+        static void LayerColor(byte[] rgba, int i, int value, bool absolute, double[] o) {
+            double r = rgba[i] / 255.0, g = rgba[i+1] / 255.0, b = rgba[i+2] / 255.0;
+            double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
+            double l = (max + min) / 2, c = max - min, s = 0, h = 0;
+            if (c != 0) {
+                s = l > .5 ? c / (2 - max - min) : c / (max + min);
+                if (max == r) h = (g - b) / c + (g < b ? 6 : 0);
+                else if (max == g) h = (b - r) / c + 2;
+                else h = (r - g) / c + 4;
+            }
+            if (c == 0 && !absolute) { o[0]=rgba[i]; o[1]=rgba[i+1]; o[2]=rgba[i+2]; return; }
+            if (absolute) { h = value / 360.0; s = s + (1 - s) * .65; }
+            else { h = h / 6 + value / 360.0; h -= Math.Floor(h); }
+            double q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+            o[0] = ClipByte(Hue2(p,q,h + 1.0/3) * 255);
+            o[1] = ClipByte(Hue2(p,q,h) * 255);
+            o[2] = ClipByte(Hue2(p,q,h - 1.0/3) * 255);
+        }
+        // Inputs are straight RGBA; visible layer alpha weights already account
+        // for actual depth/occlusion and antialiasing. Only the selected region
+        // contributes a delta to the authoritative native baseline.
+        public static byte[] MaskedPixels(byte[] basis, byte[] animal, byte[] glyph, int deg, int to) {
+            Require(basis != null && animal != null && glyph != null && basis.Length % 4 == 0 &&
+                animal.Length == basis.Length && glyph.Length == basis.Length, "pixel extent");
+            Require(deg >= 0 && deg <= 359 && to >= 0 && to <= 359, "hue range");
+            var result = (byte[])basis.Clone();
+            var ac = new double[3]; var gc = new double[3];
+            for (int i = 0; i < basis.Length; i += 4) {
+                int ca = animal[i+3], ga = glyph[i+3], alpha = basis[i+3];
+                Require(ca + ga == alpha, "alpha conservation");
+                if (alpha == 0 || (deg == 0 && to == 0)) continue;
+                if (ca == 0) {
+                    if (to == 0) continue;
+                    LayerColor(basis,i,to,true,gc);
+                    for (int k = 0; k < 3; k++) result[i+k] = ClipByte(gc[k]);
+                } else if (ga == 0) {
+                    if (deg == 0) continue;
+                    LayerColor(basis,i,deg,false,ac);
+                    for (int k = 0; k < 3; k++) result[i+k] = ClipByte(ac[k]);
+                } else {
+                    if (deg != 0) LayerColor(animal,i,deg,false,ac);
+                    if (to != 0) LayerColor(glyph,i,to,true,gc);
+                    for (int k = 0; k < 3; k++) {
+                        double v = basis[i+k];
+                        if (deg != 0) v += ca * (ac[k] - animal[i+k]) / alpha;
+                        if (to != 0) v += ga * (gc[k] - glyph[i+k]) / alpha;
+                        result[i+k] = ClipByte(v);
+                    }
+                }
+            }
+            return result;
+        }
+        static bool EqualBytes(byte[] a, byte[] b) {
+            if (a.Length != b.Length) return false;
+            for (int i=0; i<a.Length; i++) if (a[i]!=b[i]) return false;
+            return true;
+        }
+        // Normalized public cursor PNGs are noninterlaced 8-bit RGBA. Use a
+        // bounded straight-byte codec instead of GDI+ (which can discard RGB
+        // at alpha zero or round partially transparent pixels).
+        static uint Big32(byte[] a,int p) {
+            Require(p>=0 && p<=a.Length-4,"PNG extent");
+            return ((uint)a[p]<<24)|((uint)a[p+1]<<16)|((uint)a[p+2]<<8)|a[p+3];
+        }
+        static byte[] BigBytes(uint v) { return new byte[]{(byte)(v>>24),(byte)(v>>16),(byte)(v>>8),(byte)v}; }
+        static uint Crc(byte[] a) {
+            uint crc=0xffffffff;foreach(byte x in a){crc^=x;for(int k=0;k<8;k++)crc=(crc&1)!=0?(crc>>1)^0xedb88320u:crc>>1;}return crc^0xffffffffu;
+        }
+        static uint Adler(byte[] a) {
+            uint x=1,y=0;foreach(byte b in a){x=(x+b)%65521;y=(y+x)%65521;}return (y<<16)|x;
+        }
+        static int Paeth(int a,int b,int c) {
+            int p=a+b-c,pa=Math.Abs(p-a),pb=Math.Abs(p-b),pc=Math.Abs(p-c);
+            return pa<=pb && pa<=pc?a:pb<=pc?b:c;
+        }
+        public static byte[] ReadMaskPng(byte[] png, int s) {
+            byte[] signature={137,80,78,71,13,10,26,10};
+            Require((s==32||s==64) && png!=null && png.Length>=45 && EqualBytes(Slice(png,0,8),signature),"PNG expected");
+            bool header=false,end=false;int p=8;
+            using(var ids=new MemoryStream()) {
+                while(p<png.Length){
+                    Require(p<=png.Length-12,"PNG chunk header");uint count=Big32(png,p);Require(count<=(uint)(png.Length-p-12),"PNG chunk extent");
+                    int n=(int)count;string type=Encoding.ASCII.GetString(png,p+4,4);
+                    Require(Big32(png,p+8+n)==Crc(Slice(png,p+4,n+4)),"PNG CRC");
+                    if(type=="IHDR"){
+                        Require(!header&&p==8&&n==13&&Big32(png,p+8)==s&&Big32(png,p+12)==s&&png[p+16]==8&&png[p+17]==6&&png[p+18]==0&&png[p+19]==0&&png[p+20]==0,"PNG RGBA format");
+                        header=true;
+                    } else if(type=="IDAT"){
+                        Require(header&&!end&&ids.Length+n<=1024*1024,"PNG data bound");ids.Write(png,p+8,n);
+                    } else if(type=="IEND"){
+                        Require(header&&n==0&&p+12==png.Length,"PNG end");end=true;
+                    } else {
+                        Require(type.Length==4 && (type[0]&32)!=0,"unknown critical PNG chunk");
+                    }
+                    p+=n+12;
+                }
+                byte[] comp=ids.ToArray();Require(end&&comp.Length>=6,"PNG data");
+                Require((comp[0]&15)==8 && ((comp[0]<<8)+comp[1])%31==0 && (comp[1]&32)==0,"PNG zlib header");
+                byte[] scan=new byte[s*(1+s*4)];
+                using(var stream=new MemoryStream(comp,2,comp.Length-6))
+                using(var deflate=new System.IO.Compression.DeflateStream(stream,System.IO.Compression.CompressionMode.Decompress)){
+                    int n=0;while(n<scan.Length){int k=deflate.Read(scan,n,scan.Length-n);if(k<=0)break;n+=k;}
+                    Require(n==scan.Length&&deflate.ReadByte()==-1,"PNG decoded length");
+                }
+                Require(Adler(scan)==Big32(comp,comp.Length-4),"PNG Adler");
+                int stride=s*4;byte[] ar=new byte[s*stride];
+                for(int y=0;y<s;y++){
+                    int k=y*(stride+1),filter=scan[k];Require(filter<=4,"PNG row filter");
+                    for(int x=0;x<stride;x++){
+                        int i=y*stride+x,a=x>=4?ar[i-4]:0,b=y>0?ar[i-stride]:0,c=x>=4&&y>0?ar[i-stride-4]:0;
+                        int v=filter==1?a:filter==2?b:filter==3?(a+b)/2:filter==4?Paeth(a,b,c):0;
+                        ar[i]=(byte)(scan[k+x+1]+v);
+                    }
+                }
+                return ar;
+            }
+        }
+        static void PngChunk(Stream s,string type,byte[] data){
+            byte[] t=Encoding.ASCII.GetBytes(type),b=new byte[data.Length+4];Buffer.BlockCopy(t,0,b,0,4);Buffer.BlockCopy(data,0,b,4,data.Length);
+            byte[] len=BigBytes((uint)data.Length),crc=BigBytes(Crc(b));s.Write(len,0,4);s.Write(b,0,b.Length);s.Write(crc,0,4);
+        }
+        static byte[] WriteRGBA(byte[] rgba,int s,int hx,int hy,bool dot){
+            byte[] result=(byte[])rgba.Clone();
+            if(dot){
+                // Mark takes BGRA; convert the independent output only.
+                for(int i=0;i<result.Length;i+=4){byte r=result[i];result[i]=result[i+2];result[i+2]=r;}
+                Mark(result,s*4,s,s,hx,hy);
+                for(int i=0;i<result.Length;i+=4){byte r=result[i];result[i]=result[i+2];result[i+2]=r;}
+            }
+            // Sub filter (per byte, previous RGBA pixel) gives the deflater
+            // efficient coherent color spans while preserving every raw byte.
+            int stride=s*4;byte[] scan=new byte[s*(stride+1)];
+            for(int y=0;y<s;y++){int k=y*(stride+1);scan[k]=1;for(int x=0;x<stride;x++)scan[k+x+1]=(byte)(result[y*stride+x]-(x>=4?result[y*stride+x-4]:0));}
+            byte[] comp;using(var stream=new MemoryStream()){
+                using(var deflate=new System.IO.Compression.DeflateStream(stream,System.IO.Compression.CompressionMode.Compress,true))deflate.Write(scan,0,scan.Length);
+                comp=stream.ToArray();
+            }
+            using(var output=new MemoryStream()){
+                byte[] signature={137,80,78,71,13,10,26,10};output.Write(signature,0,8);
+                byte[] header=new byte[13];BigBytes((uint)s).CopyTo(header,0);BigBytes((uint)s).CopyTo(header,4);header[8]=8;header[9]=6;PngChunk(output,"IHDR",header);
+                byte[] zlib=new byte[comp.Length+6];zlib[0]=0x78;zlib[1]=0x9c;comp.CopyTo(zlib,2);BigBytes(Adler(scan)).CopyTo(zlib,comp.Length+2);
+                PngChunk(output,"IDAT",zlib);PngChunk(output,"IEND",new byte[0]);byte[] png=output.ToArray();
+                Require(EqualBytes(ReadMaskPng(png,s),result),"encoded RGBA parity");return png;
+            }
+        }
+        static byte[] MaskCur(byte[] cur, byte[] raw, int frame, int deg, int to, bool dot, int[,] hotspot) {
+            Require(frame >= 0 && frame < 48 && cur.Length >= 38 &&
+                BitConverter.ToUInt16(cur,0)==0 && BitConverter.ToUInt16(cur,2)==2 && BitConverter.ToUInt16(cur,4)==2, "CUR frame/directory");
+            var entries=new List<byte[]>(); var images=new List<byte[]>(); int previousEnd=38;
+            for (int j=0;j<2;j++) {
+                int e=6+16*j, s=j==0?32:64;
+                Require(cur[e]==s && cur[e+1]==s,"CUR native sizes");
+                int hx=BitConverter.ToUInt16(cur,e+4),hy=BitConverter.ToUInt16(cur,e+6);
+                int len=BitConverter.ToInt32(cur,e+8),off=BitConverter.ToInt32(cur,e+12);
+                Require(hx<s && hy<s && len>0 && off==previousEnd && off<=cur.Length-len,"CUR bounds/hotspot");
+                if(frame==0){hotspot[j,0]=hx;hotspot[j,1]=hy;}
+                else Require(hx==hotspot[j,0] && hy==hotspot[j,1],"hotspot changed");
+                previousEnd=off+len;
+                byte[] img=Slice(cur,off,len), basePixels=ReadMaskPng(img,s);
+                int bytes=s*s*4, block=48*bytes, start=40+(j==0?0:3*48*32*32*4)+frame*bytes;
+                byte[] basis=Slice(raw,start,bytes),animal=Slice(raw,start+block,bytes),glyph=Slice(raw,start+2*block,bytes);
+                Require(EqualBytes(basePixels,basis),"baseline RGBA mismatch");
+                byte[] painted=MaskedPixels(basis,animal,glyph,deg,to);
+                images.Add(!dot && EqualBytes(painted,basis)?img:WriteRGBA(painted,s,hx,hy,dot));
+                entries.Add(Slice(cur,e,16));
+            }
+            Require(previousEnd==cur.Length,"CUR trailing data");
+            if(!dot && deg==0 && to==0)return cur;
+            using(var o=new MemoryStream()) {
+                o.Write(cur,0,6);int at=38;
+                for(int j=0;j<2;j++){BitConverter.GetBytes(images[j].Length).CopyTo(entries[j],8);BitConverter.GetBytes(at).CopyTo(entries[j],12);o.Write(entries[j],0,16);at+=images[j].Length;}
+                foreach(var img in images)o.Write(img,0,img.Length);
+                return o.ToArray();
+            }
+        }
+        public static byte[] MaskedAni(byte[] ani, byte[] gzip, string expectedAniSha, string expectedSidecarSha, string hue, bool dot) {
+            Require(ani!=null && ani.Length>=12 && ani.Length<=8*1024*1024,"ANI extent");
+            Require(Digest(ani)==expectedAniSha,"ANI digest");
+            var raw=UnpackMask(gzip,expectedSidecarSha);
+            Require(Hex(Slice(raw,8,32))==expectedAniSha,"ANI binding");
+            Require(!String.IsNullOrEmpty(hue) && hue[0]=='m',"mask hue token");
+            var hueParts=hue.Substring(1).Split('.');int deg,to;
+            Require(hueParts.Length==2 && Int32.TryParse(hueParts[0],out deg) && Int32.TryParse(hueParts[1],out to),"mask hue syntax");
+            deg=Int32.Parse(hueParts[0]);to=Int32.Parse(hueParts[1]);Require(deg>=0 && deg<=359 && to>=0 && to<=359,"mask hue range");
+            Require(Encoding.ASCII.GetString(ani,0,4)=="RIFF" && Encoding.ASCII.GetString(ani,8,4)=="ACON" && BitConverter.ToInt32(ani,4)==ani.Length-8,"RIFF header");
+            int frame=0,pos=12;bool header=false,rates=false,seq=false,frames=false;var hs=new int[2,2];
+            using(var body=new MemoryStream()) {
+                body.Write(ani,8,4);
+                while(pos<ani.Length) {
+                    Require(pos<=ani.Length-8,"chunk header");
+                    string id=Encoding.ASCII.GetString(ani,pos,4);int size=BitConverter.ToInt32(ani,pos+4),start=pos+8;
+                    Require(size>=0 && size<=ani.Length-start && (size%2==0 || size<ani.Length-start),"chunk extent");
+                    if(id=="anih"){
+                        Require(!header && size==36 && BitConverter.ToInt32(ani,start)==36 && BitConverter.ToInt32(ani,start+4)==48 && BitConverter.ToInt32(ani,start+8)==48,"ANI frames/steps");header=true;
+                    } else if(id=="rate"){
+                        Require(!rates && size==192,"ANI rate length");for(int i=0;i<48;i++)Require(BitConverter.ToInt32(ani,start+4*i)==(i%2==0?2:3),"ANI timing");rates=true;
+                    } else if(id=="seq "){
+                        Require(!seq && size==192,"ANI sequence length");for(int i=0;i<48;i++)Require(BitConverter.ToInt32(ani,start+4*i)==i,"ANI sequence");seq=true;
+                    }
+                    if(id=="LIST" && size>=4 && Encoding.ASCII.GetString(ani,start,4)=="fram"){
+                        Require(!frames,"duplicate frames list");frames=true;
+                        using(var list=new MemoryStream()){
+                            list.Write(ani,start,4);int p=start+4,end=start+size;
+                            while(p<end){
+                                Require(p<=end-8 && Encoding.ASCII.GetString(ani,p,4)=="icon","frame chunk");int n=BitConverter.ToInt32(ani,p+4);
+                                Require(n>0 && n<=end-p-8 && n+(n%2)<=end-p-8 && frame<48,"frame extent");
+                                Chunk(list,"icon",MaskCur(Slice(ani,p+8,n),raw,frame++,deg,to,dot,hs));p+=8+n+(n%2);
+                            }
+                            Chunk(body,id,list.ToArray());
+                        }
+                    }else Chunk(body,id,Slice(ani,start,size));
+                    pos=start+size+(size%2);
+                }
+                Require(pos==ani.Length && frame==48 && header && rates && seq && frames,"ANI completeness");
+                if(deg==0 && to==0 && !dot)return ani;
+                byte[] b=body.ToArray();using(var output=new MemoryStream()){output.Write(Encoding.ASCII.GetBytes("RIFF"),0,4);output.Write(BitConverter.GetBytes(b.Length),0,4);output.Write(b,0,b.Length);return output.ToArray();}
+            }
+        }
     }
 }
 '@
@@ -482,7 +791,6 @@ function Install-Scheme($id, $name, $ext, [string]$hue, $shape, $dots) {
     $dotToken = Get-DotToken $dots
     if ($dotToken) { $key = "$key-$dotToken" }
     $dest = Join-Path $root $key
-    New-Item -ItemType Directory -Force $dest | Out-Null
     $files = @($slots.Values)
     $n = $files.Count
     $data = New-Object 'object[]' $n
@@ -508,9 +816,36 @@ function Install-Scheme($id, $name, $ext, [string]$hue, $shape, $dots) {
         $src = New-Object 'byte[][]' $paint.Count
         $marks = New-Object 'bool[]' $paint.Count
         for ($k = 0; $k -lt $paint.Count; $k++) { $src[$k] = $data[$paint[$k]]; $marks[$k] = $dots -and $dots -ccontains $files[$paint[$k]] }
-        $colored = [CursorPlayground.Recolor]::Many($src, $hue, $marks)
+        if ($hue -cmatch '^m') {
+            if ($ext -cne 'ani' -or $shape) { throw 'CTM1 은 기본 냥이 애니 구성표 전용' }
+            $manifest = Get-CatTintManifest
+            $schemeMasks = $manifest.schemes.PSObject.Properties[$id]
+            if (-not $schemeMasks) { throw "CTM1 구성표 없음: $id" }
+            $maskRecords = @(); $maskUris = @(); $maskTasks = @()
+            for ($k = 0; $k -lt $paint.Count; $k++) {
+                $rid = $files[$paint[$k]]
+                $prop = $schemeMasks.Value.PSObject.Properties[$rid]
+                if (-not $prop) { throw "CTM1 역할 없음: $id/$rid" }
+                $record = $prop.Value
+                if ($record.ani_sha256 -cnotmatch '^[0-9a-f]{64}$' -or $record.sidecar_sha256 -cnotmatch '^[0-9a-f]{64}$' -or
+                    $record.native_frames_verified -ne 96 -or $record.gz_bytes -lt 18 -or $record.gz_bytes -gt 3014696 -or
+                    $record.gz_bytes -ne [int]$record.gz_bytes) { throw "CTM1 역할 목록 오류: $id/$rid" }
+                $maskRecords += $record
+                $maskUris += "$base/cat-tint/$id/$rid.ctm.gz"
+                $maskTasks += Start-BoundedGet $maskUris[-1]
+            }
+            $colored = New-Object 'byte[][]' $paint.Count
+            for ($k = 0; $k -lt $paint.Count; $k++) {
+                $record = $maskRecords[$k]
+                [byte[]]$mask = Receive-BoundedBytes $maskTasks[$k] $maskUris[$k] 3014696 ([int]$record.gz_bytes)
+                $colored[$k] = [CursorPlayground.Recolor]::MaskedAni($src[$k], $mask, $record.ani_sha256, $record.sidecar_sha256, $hue, $marks[$k])
+            }
+        } else {
+            $colored = [CursorPlayground.Recolor]::Many($src, $hue, $marks)
+        }
         for ($k = 0; $k -lt $paint.Count; $k++) { $data[$paint[$k]] = $colored[$k] }
     }
+    New-Item -ItemType Directory -Force $dest | Out-Null
     $paths = for ($i = 0; $i -lt $n; $i++) {
         $cur = Join-Path $dest "$($files[$i]).$ext"
         [IO.File]::WriteAllBytes($cur, $data[$i])
@@ -664,7 +999,7 @@ if (-not $PSBoundParameters.ContainsKey('Url')) {
 
 try {
     # 색조 범위는 함수를 안 부르고 잰다 — 함수 안의 -cmatch 가 여기 $Matches 를 건드릴까 봐 (-split 은 안 건드린다)
-    if ($Url -cmatch $applyPattern -and -not @("$($Matches[4])" -split '\.' | Where-Object { [int]('0' + $_) -gt 359 }).Count) {
+    if ($Url -cmatch $applyPattern -and -not @("$($Matches[4])".TrimStart('m') -split '\.' | Where-Object { [int]('0' + $_) -gt 359 }).Count) {
         $id = $Matches[1]; $visit = $Matches[2]; $size = $Matches[3]; $hueRaw = $Matches[4]; $shapeId = $Matches[5]; $dots = Get-DotFiles $Matches[6]
         $hue = Get-HueToken $hueRaw
         Request-List 'schemes.json'
@@ -674,12 +1009,15 @@ try {
         $shapeEntry = if ($shapeId) { Get-Shape $shapeId $entry } else { $null }
         $hue = Get-SchemeHue $entry $hueRaw
         # 모르는 모양은 기본 모양으로 적용한다. 2026-10-04 모양 다섯을 지웠는데, 그 이름이 박힌 예약·주소가 PC 에 남아 있다
+        if ($null -eq $hue) { Notify "알 수 없는 색조 요청이라 무시함" -IsError; return }
         if ($null -eq $dots) { Notify "알 수 없는 클릭 점 칸이라 무시함`n$($Matches[6])" -IsError; return }
         $name = Get-SchemeName $entry $hue $shapeEntry $dots
         $ext = if ($entry.animated -eq $true) { 'ani' } else { 'cur' }
         Save-VisitBackup $visit
-        if ($size) { Set-Size $size }
+        # 마스크 검증 전에 시스템 크기를 바꾸지 않는다(누락/손상 시 원래 상태 유지).
+        if ($size -and $hue -cnotmatch '^m') { Set-Size $size }
         Set-Scheme $id $name $ext $hue $(if ($shapeEntry) { $shapeEntry.id }) $dots
+        if ($size -and $hue -cmatch '^m') { Set-Size $size }
         if ($env:CURSOR_PLAYGROUND_NO_POPUP) { "적용함: $prefix$name" }
     }
     elseif ($Url -cmatch '^cursor-playground://size/(32|48|64|96|128)/([a-z0-9]{16})/?$') {

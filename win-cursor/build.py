@@ -23,6 +23,7 @@ import zlib
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
+import cat_tint
 import shape as shapelib
 import smooth as smoothlib
 from make_cur import canvas_size, is_animated, is_row, read_hotspot, read_rate, split_frames, txt_to_ani, txt_to_cur, txt_to_png
@@ -247,7 +248,8 @@ def _hashes() -> tuple[dict, dict, str]:
     # 버전 표시를 해시에 넣는다 — 커밋이 바뀌면 그림이 그대로여도 페이지를 다시 만들어야 한다.
     # 페이지를 짜는 코드와 모양 탭 이름(shapes.json)도 — 빠졌을 때는 커밋 전에 build() 를 고쳐 돌려도 페이지가 그대로였다
     return keys, marks, _sha(*keys.values(), (HERE / "preview.tpl.html").read_bytes(), version(),
-                             _dump(_reach(tree, {"build"})), (HERE / "shapes.json").read_bytes())
+                             _dump(_reach(tree, {"build"})), (HERE / "shapes.json").read_bytes(),
+                             CAT_TINT_CORE, json.dumps(CAT_TINT_META, sort_keys=True))
 
 
 # dist/ 안에 두면 CI 의 커서 파일 점검이 이걸 커서로 알고 열어 보다 실패한다
@@ -287,6 +289,10 @@ KEEP = {"ns", "we", "nwse", "nesw", "up", "cross", "pen", "hand"}
 # 냥이 빼꼼(peek) 구성표는 화살표만 매끈한 모양으로 다시 그리고 나머지 칸은 기본 그림 그대로다 — 냥이가 하는 짓을
 # 그린 칸이라 몸을 매끈하게 다시 그릴 데가 없다. 화살표는 gen 이 남긴 재료(_peek.*)로 smooth.peek_drawer 가 그린다
 PEEK = {s["id"] for s in SCHEMES if s.get("peek")}
+CAT_TINT_CORE = (HERE / "cat-tint.js").read_text(encoding="utf-8")
+CAT_TINT_META = cat_tint.load_manifest(HERE / "cat-tint", CAT_NATIVE, CAT_SIDS,
+                                       [rid for rid, _, _ in ROLES + EXTRA])
+
 KEEPS = {s["id"]: KEEP | set(s.get("keep", ())) | ({r for r, _, _ in ROLES + EXTRA} - {"arrow"} if s["id"] in PEEK else set())
          for s in SCHEMES}
 # 몸이 장마다 흔들리는 그림(헤엄) — 매끈한 모양의 번짐 테를 그 장 몸 밖에서만 뜬다 (smooth.samplers_of).
@@ -324,7 +330,7 @@ def hue_kind(s: dict) -> str | None:
     # 승인된 고양이 ANI는 기존 렌더러의 색 분리 비트가 없는 완성 RGBA다.
     # 정확한 동물/기호 레이어가 준비되기 전까지 원본 색상만 제공한다.
     if s["id"] in CAT_SIDS:
-        return "none"
+        return "both" if s["id"] in CAT_TINT_META else "none"
     # 완성된 단일 소재 ANI에는 동물과 기호를 가르는 비트 표식이 없다.
     if s["id"] in {"jellyberry", "melondrop", "opalkite"}:
         return None
@@ -630,6 +636,9 @@ def build() -> str:
         .replace("/*START*/", json.dumps(START))
         .replace("<!--START_ID-->", START)   # #app 의 처음 구성표. 따옴표 없이 속성에 들어간다
         .replace("/*CLASSIC_ONLY*/", json.dumps(sorted(PREVIEW_CLASSIC_ONLY)))
+        .replace("/*CAT_TINT_CORE*/", CAT_TINT_CORE)
+        .replace("/*CAT_TINT_META*/", json.dumps(CAT_TINT_META, sort_keys=True, separators=(",", ":")))
+        .replace("/*CAT_SIDS*/", json.dumps(sorted(CAT_SIDS)))
         .replace("/*HD*/", json.dumps({**HD, **{sid: "ocean-motion" for sid in OCEAN_SIDS}}, sort_keys=True))
         .replace("/*HUE_KIND*/", json.dumps({s["id"]: k for s in SCHEMES if (k := hue_kind(s))},
                                             sort_keys=True, separators=(",", ":")))
