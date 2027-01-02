@@ -113,8 +113,9 @@ def run():
             browser=pw.chromium.launch(headless=True, executable_path=os.environ.get("CP_TEST_CHROME"))
             page=browser.new_page(viewport={'width':1440,'height':960},accept_downloads=True,user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36')
             page.on('pageerror',lambda e:err.append(str(e)))
-            page.add_init_script("localStorage.setItem('scheme','cheesecatanim'); localStorage.setItem('cp-shape','pebble');localStorage.setItem('cp-hue','120');localStorage.setItem('cp-tint','240')")
+            page.add_init_script("Object.defineProperty(navigator,'platform',{get:()=>'MacIntel'});localStorage.setItem('scheme','cheesecatanim'); localStorage.setItem('cp-shape','pebble');localStorage.setItem('cp-hue','120');localStorage.setItem('cp-tint','240')")
             page.goto(url+"?shape=dart",wait_until='domcontentloaded')
+            assert page.locator("html").evaluate("(e)=>e.classList.contains('not-win')")
             assert page.evaluate("cpShape()") == "classic"
             assert page.evaluate("localStorage.getItem('cp-shape')") == "classic"
             for sid in sorted(build.CAT_SIDS):
@@ -173,7 +174,7 @@ def run():
             print('Actual browser Mousecape: all mapped roles, 24 sampled source frames/2 seconds, hotspots and opaque pixels exact',flush=True)
             mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=2)
             mobile.on('pageerror',lambda e:err.append(str(e)))
-            mobile.add_init_script("localStorage.setItem('scheme','russianbluecatanim');localStorage.setItem('cp-shape','chunky');localStorage.setItem('cp-hue','355');localStorage.setItem('cp-tint','5')")
+            mobile.add_init_script("Object.defineProperty(navigator,'platform',{get:()=>'MacIntel'});Object.defineProperty(navigator,'userAgent',{get:()=>'Mozilla/5.0 (Macintosh)'});localStorage.setItem('scheme','russianbluecatanim');localStorage.setItem('cp-shape','chunky');localStorage.setItem('cp-hue','355');localStorage.setItem('cp-tint','5')")
             mobile.goto(url,wait_until='domcontentloaded');choose(mobile,'russianbluecatanim')
             assert mobile.evaluate("cpShape()")=="classic"
             assert mobile.evaluate("cpHue('russianbluecatanim')")==0
